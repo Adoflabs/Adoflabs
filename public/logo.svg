@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" fill="none">
+  <defs>
+    <linearGradient id="adf-g" gradientUnits="userSpaceOnUse" x1="-34" y1="38" x2="30" y2="-30">
+      <stop offset="0" stop-color="#FFD43B"/>
+      <stop offset=".5" stop-color="#F9A11B"/>
+      <stop offset="1" stop-color="#EE5524"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(45) translate(0 -4)">
+    <path fill="url(#adf-g)" d="M0-46C14-35 17-18 16-3L22 4V12L16 8V10H-16V8L-22 12V4L-16-3C-17-18-14-35 0-46Z"/>
+    <g stroke="url(#adf-g)" stroke-width="4.6" stroke-linecap="round">
+      <path d="M-12.8 14V31"/><path d="M-6.4 14V45"/><path d="M0 14V54"/><path d="M6.4 14V40"/><path d="M12.8 14V26"/>
+    </g>
+  </g>
+</svg>
