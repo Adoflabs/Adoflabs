@@ -68,56 +68,59 @@ export function RobotHero() {
 
   return (
     <section id="overview" className="relative" aria-label="Overview">
-      {/* phones and tablets: copy in normal flow, then the drawing pins below it */}
-      <div className="px-3 pt-3 lg:hidden">
-        <div className="relative overflow-hidden rounded-[22px] border border-white/[.06] bg-panel px-5 pt-[104px] pb-9">
-          <Copy />
-        </div>
-      </div>
+      {/* phones and tablets: one card holding the copy, then the drawing that pins below it.
+          overflow-clip (not hidden) keeps position: sticky working inside the card. */}
+      <div className="p-3 lg:p-0">
+        <div className="relative overflow-clip rounded-[22px] border border-white/[.06] bg-panel lg:contents">
+          <div className="px-5 pt-[104px] pb-2 sm:px-8 lg:hidden">
+            <Copy />
+          </div>
 
-      <div ref={track} className="relative h-[430vh]">
-        <div className="sticky top-0 h-svh p-3">
-          <div className="relative h-full overflow-hidden rounded-[22px] border border-white/[.06] bg-panel">
-            <div className="grid-sheet pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_65%_50%,#000_35%,transparent_85%)]" />
-            <CropMarks />
+          <div ref={track} className="relative h-[430vh]">
+            <div className="sticky top-0 h-svh lg:p-3">
+              <div className="relative h-full overflow-hidden lg:rounded-[22px] lg:border lg:border-white/[.06] lg:bg-panel">
+                <div className="grid-sheet pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_65%_50%,#000_35%,transparent_85%)]" />
+                <CropMarks />
 
-            <div className="relative mx-auto grid h-full max-w-[1440px] gap-4 px-4 pt-[84px] pb-4 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6 lg:px-12 lg:pt-20 lg:pb-8">
-              {/* ---------- left: copy + parts list ---------- */}
-              <div className="hidden min-h-0 flex-col justify-center overflow-hidden lg:flex">
-                <Copy />
-                <PartsList opened={opened} className="mt-10 [@media(max-height:860px)]:hidden" />
-              </div>
+                <div className="relative mx-auto grid h-full max-w-[1440px] gap-4 px-4 pt-[84px] pb-4 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6 lg:px-12 lg:pt-20 lg:pb-8">
+                  {/* ---------- left: copy + parts list ---------- */}
+                  <div className="hidden min-h-0 flex-col justify-center overflow-hidden lg:flex">
+                    <Copy />
+                    <PartsList opened={opened} className="mt-10 [@media(max-height:860px)]:hidden" />
+                  </div>
 
-              {/* ---------- right: drawing sheet ---------- */}
-              <div className="relative flex min-h-0 flex-col">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="hidden font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase sm:block">
-                    {robot.drawingNo} · Physical data layer
-                  </p>
-                  <RobotSwitch index={robotIdx} onPick={pick} auto={!interacted && !reduce} />
+                  {/* ---------- right: drawing sheet ---------- */}
+                  <div className="relative flex min-h-0 flex-col">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="hidden font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase sm:block">
+                        {robot.drawingNo} · Physical data layer
+                      </p>
+                      <RobotSwitch index={robotIdx} onPick={pick} auto={!interacted && !reduce} />
+                    </div>
+
+                    <div className="relative min-h-0 flex-1">
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.div
+                          key={robot.id}
+                          className="absolute inset-0"
+                          initial={{ opacity: 0, x: 48 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -48 }}
+                          transition={{ duration: 0.65, ease: EASE }}
+                        >
+                          <RobotDrawing robot={robot} progress={progress} phone={phone} className="h-full w-full" />
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+
+                    <TitleBlock robot={robot.name} drawingNo={robot.drawingNo} sheet={robotIdx + 1} className="absolute right-0 bottom-0 hidden lg:block [@media(max-height:820px)]:!hidden" />
+                  </div>
                 </div>
-
-                <div className="relative min-h-0 flex-1">
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.div
-                      key={robot.id}
-                      className="absolute inset-0"
-                      initial={{ opacity: 0, x: 48 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -48 }}
-                      transition={{ duration: 0.65, ease: EASE }}
-                    >
-                      <RobotDrawing robot={robot} progress={progress} phone={phone} className="h-full w-full" />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-
-                <TitleBlock robot={robot.name} drawingNo={robot.drawingNo} sheet={robotIdx + 1} className="absolute right-0 bottom-0 hidden lg:block [@media(max-height:820px)]:!hidden" />
               </div>
             </div>
+            <div id="hero-end" className="absolute bottom-0 h-px w-full" aria-hidden />
           </div>
         </div>
-        <div id="hero-end" className="absolute bottom-0 h-px w-full" aria-hidden />
       </div>
     </section>
   );
@@ -276,7 +279,7 @@ function TitleBlock({ robot, drawingNo, sheet, className = "" }: { robot: string
 function CropMarks() {
   const mark = "absolute h-3 w-3 border-white/25";
   return (
-    <div className="pointer-events-none absolute inset-3" aria-hidden>
+    <div className="pointer-events-none absolute inset-3 hidden lg:block" aria-hidden>
       <span className={`${mark} top-0 left-0 border-t border-l`} />
       <span className={`${mark} top-0 right-0 border-t border-r`} />
       <span className={`${mark} bottom-0 left-0 border-b border-l`} />

@@ -13,6 +13,53 @@ const MENU = [
   { id: "who-we-are", label: "Company", text: "Who we are, why we built Adoflabs, and how we work with robotics teams." },
 ] as const;
 
+/** Solutions, grouped two ways: by what the customer needs, and by what the model is for. */
+const SOLUTIONS = [
+  {
+    group: "By requirement",
+    items: [
+      { title: "Data Production", text: "Acquire new physical experience." },
+      { title: "Data Engineering", text: "Transform existing physical data." },
+    ],
+  },
+  {
+    group: "By training objective",
+    items: [
+      { title: "Pre-training", text: "Build physical understanding." },
+      { title: "Post-training", text: "Develop specific model capabilities." },
+    ],
+  },
+] as const;
+
+function SolutionGroups({ onGo, className = "" }: { onGo: (id: string) => void; className?: string }) {
+  return (
+    <div className={`grid grid-cols-2 gap-x-6 gap-y-6 ${className}`}>
+      {SOLUTIONS.map((g) => (
+        <div key={g.group}>
+          <p className="font-mono text-[10.5px] tracking-[0.1em] text-faint uppercase">{g.group}</p>
+          <ul className="mt-3 space-y-3">
+            {g.items.map((it) => (
+              <li key={it.title}>
+                <a
+                  href="#solutions"
+                  onClick={(e) => { e.preventDefault(); onGo("solutions"); }}
+                  className="group/sol -mx-2 block rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none"
+                >
+                  <span className="flex items-center gap-1.5 text-[15px] font-medium text-fg">
+                    {it.title}
+                    <span className="text-amber opacity-0 transition-opacity group-hover/sol:opacity-100" aria-hidden>→</span>
+                  </span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-dim">{it.text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Navbar modelled on a "docked tab": while the hero is on screen it hangs from the
  * top edge like a notch cut into the hero card (with curved fillets); once the hero
@@ -118,7 +165,7 @@ export function Navbar() {
               onMouseEnter={() => canHover() && openMenu()}
               aria-expanded={open}
               aria-controls="site-menu"
-              className="group ml-6 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber"
+              className="group ml-12 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber"
             >
               <span className="sr-only">Open menu</span>
               <span className="flex w-[18px] flex-col gap-[5px]" aria-hidden>
@@ -174,7 +221,7 @@ export function Navbar() {
                 </button>
               </div>
 
-              <div className="grid gap-8 px-7 pt-6 pb-7 md:grid-cols-[1fr_340px]">
+              <div className="grid gap-8 px-7 pt-6 pb-7 md:grid-cols-[1fr_400px]">
                 <ol>
                   {MENU.map((m, i) => (
                     <motion.li
@@ -211,8 +258,32 @@ export function Navbar() {
                   ))}
                 </ol>
 
-                {/* preview: the question each section answers */}
-                <div className="relative hidden min-h-[260px] overflow-hidden rounded-2xl border border-white/[.07] bg-panel md:block">
+                {/* phones: the solutions are always listed under the menu */}
+                <SolutionGroups onGo={go} className="md:hidden" />
+
+                {/* preview: Solutions opens its sub-menu; the others show a short description */}
+                <div className="relative hidden min-h-[272px] overflow-hidden rounded-2xl border border-white/[.07] bg-panel md:block">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {hover === 0 ? (
+                      <motion.div
+                        key="solutions"
+                        className="relative p-6"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.25 }}
+                      >
+                        <SolutionGroups onGo={go} />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="other"
+                        className="absolute inset-0"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                      >
                   <div className="grid-paper absolute inset-0 opacity-70" />
                   <MenuGlyph index={hover} />
                   <div className="absolute inset-x-0 bottom-0 p-5">
@@ -231,6 +302,9 @@ export function Navbar() {
                       </motion.div>
                     </AnimatePresence>
                   </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
