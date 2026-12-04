@@ -1,10 +1,16 @@
-/* Humanoid arm, side 3/4 view: torso mount, shoulder actuator, upper arm, elbow,
-   forearm, force/torque wrist and a five-finger hand with tactile fingertips. */
+/* Humanoid robot, front view: helmet with visor, chest armour over a dark mechanical core,
+   shoulder actuators, arms, five-finger hands, pelvis and thighs. Cream armour plates are
+   inked dark; the mechanics underneath are dark and inked light, so opening the armour
+   reveals the machine inside. Limbs are drawn once (viewer's left) and mirrored. */
+import type { ReactNode } from "react";
 import { LAYER_COPY, type PartDef, type Robot } from "./parts";
 import {
   ACCENT,
-  Bolt,
+  CREAM,
+  CREAM_LIGHT,
+  CREAM_SIDE,
   CREVICE,
+  DARK_INK,
   Drum,
   FACE,
   FACE_LIGHT,
@@ -12,130 +18,302 @@ import {
   INK_FAINT,
   INK_SOFT,
   type P,
+  SIDE,
   Seam,
-  Slash,
   Solid,
-  Vents,
-  along,
+  add,
+  circlePath,
   link,
+  mul,
   norm,
   pathOf,
   rot,
-  roundRect,
-  sub,
-  add,
-  mul,
 } from "./sketch";
 
-const SH: P = [612, 236];
-const EL: P = [500, 400];
-const WR: P = [340, 344];
-const UP_U = norm(sub(EL, SH));
-const FO_U = norm(sub(WR, EL));
+const AXIS = 500;
+/** Thickness shows on the lower edges, as if lit from above. Symmetric, so mirroring stays correct. */
+const D: P = [0, 7];
+const DS = "rgba(23,24,27,.55)"; // seam on cream
+const DS_FAINT = "rgba(23,24,27,.3)";
 
-/* ---------- 01 · torso mount ---------- */
-function Torso() {
-  const plate: P[] = [[628, 160], [724, 178], [738, 300], [726, 452], [656, 484], [616, 420], [600, 300]];
+/** Polygon from its left half (top centre → down the left → bottom centre), mirrored about the axis. */
+function sym(half: P[]): P[] {
+  const right = half
+    .slice(1, -1)
+    .reverse()
+    .map(([x, y]) => [2 * AXIS - x, y] as P);
+  return [...half, ...right];
+}
+const mx = (p: P[]): P[] => p.map(([x, y]) => [2 * AXIS - x, y]);
+
+function Plate({ p, children, d = D, w = 1.3, face = CREAM }: { p: P[]; children?: ReactNode; d?: P; w?: number; face?: string }) {
+  return (
+    <Solid p={p} d={d} face={face} side={CREAM_SIDE} hatch="hatchDark" ink={DARK_INK} light="creamLight" texture="pencil" w={w}>
+      {children}
+    </Solid>
+  );
+}
+
+function Mech({ p, children, d = [0, 5], face = FACE }: { p: P[]; children?: ReactNode; d?: P; face?: string }) {
+  return (
+    <Solid p={p} d={d} face={face} side={SIDE} w={1.1}>
+      {children}
+    </Solid>
+  );
+}
+
+function Rivet({ p, r = 2.1 }: { p: P; r?: number }) {
   return (
     <g>
-      <Solid p={roundRect(640, 108, 48, 56, 12)}>
-        <Seam p={[[646, 126], [682, 126]]} color={INK_FAINT} />
-      </Solid>
-      <Solid p={plate}>
-        {/* chest panel and seams */}
-        <path d="M632 186 C 690 196, 716 214, 722 262" fill="none" stroke={INK_SOFT} strokeWidth={0.9} />
-        <path d="M610 330 C 660 342, 700 344, 732 330" fill="none" stroke={INK_SOFT} strokeWidth={0.9} />
-        <path d="M622 404 C 664 410, 700 404, 728 392" fill="none" stroke={INK_FAINT} strokeWidth={0.8} />
-        <Vents x={690} y={350} n={3} w={12} h={8} gap={5} />
-        {/* IMU module */}
-        <path d={pathOf(roundRect(660, 266, 30, 22, 3))} fill="#17181c" stroke={INK} strokeWidth={1} />
-        <circle cx={668} cy={277} r={3.2} fill={ACCENT} />
-        <path d="M676 272 h10 M676 277 h8 M676 282 h10" stroke={INK_SOFT} strokeWidth={0.7} />
-        {[[640, 186], [714, 196], [728, 290], [716, 440], [664, 470]].map((p, i) => (
-          <Bolt key={i} p={p as P} r={2} />
-        ))}
-        <Slash p={[[620, 422], [656, 482], [652, 484], [614, 424]]} />
-      </Solid>
+      <circle cx={p[0]} cy={p[1]} r={r} fill={CREAM_LIGHT} stroke={DARK_INK} strokeWidth={0.8} />
+      <circle cx={p[0] + 0.4} cy={p[1] + 0.4} r={r * 0.38} fill={DARK_INK} fillOpacity={0.7} />
     </g>
   );
 }
 
-function ShoulderActuator() {
-  return <Drum c={SH} r={56} rings={[0.8, 0.38]} bolts={8} ticks={0} />;
+/** Pencil shading on a cream plate. */
+function Shade({ p }: { p: P[] }) {
+  return <path d={pathOf(p)} fill="url(#shadeDark)" />;
 }
 
-/* ---------- 02 · upper arm ---------- */
+/** Orange light slit. */
+function Slit({ a, b, w = 4 }: { a: P; b: P; w?: number }) {
+  return (
+    <g>
+      <path d={pathOf(link(a, b, w + 3, w + 3))} fill={CREVICE} />
+      <path d={pathOf(link(a, b, w, w))} fill="url(#accentGrad)" />
+    </g>
+  );
+}
+
+/* ---------- static core: neck, torso frame, spine, hips ---------- */
+function Frame() {
+  const torso = sym([[500, 222], [446, 228], [410, 256], [410, 336], [438, 378], [452, 452], [500, 460]]);
+  return (
+    <g>
+      {/* neck: column, pistons and cables */}
+      <Mech p={[[480, 176], [520, 176], [526, 240], [474, 240]]}>
+        <Seam p={[[484, 196], [516, 196]]} color={INK_FAINT} />
+        <Seam p={[[482, 214], [518, 214]]} color={INK_FAINT} />
+      </Mech>
+      {[[-1, 0], [1, 0]].map(([s]) => (
+        <g key={s}>
+          <path d={`M${500 + s * 26} 184 L${500 + s * 42} 236`} stroke={INK} strokeWidth={5} strokeLinecap="round" />
+          <path d={`M${500 + s * 26} 184 L${500 + s * 42} 236`} stroke={SIDE} strokeWidth={2.6} strokeLinecap="round" />
+          <path d={`M${500 + s * 33} 205 L${500 + s * 38} 222`} stroke={ACCENT} strokeWidth={2.6} strokeLinecap="round" />
+        </g>
+      ))}
+
+      {/* torso frame */}
+      <Mech p={torso} d={[0, 6]}>
+        {/* ribs */}
+        {[384, 404, 424].map((y, i) => (
+          <g key={y}>
+            <path d={`M${446 + i * 2} ${y} C 462 ${y - 8}, 470 ${y - 6}, 474 ${y - 2}`} fill="none" stroke={INK_SOFT} strokeWidth={1.4} />
+            <path d={`M${554 - i * 2} ${y} C 538 ${y - 8}, 530 ${y - 6}, 526 ${y - 2}`} fill="none" stroke={INK_SOFT} strokeWidth={1.4} />
+          </g>
+        ))}
+        <Slit a={[458, 392]} b={[452, 412]} w={3} />
+        <Slit a={[542, 392]} b={[548, 412]} w={3} />
+      </Mech>
+      {/* spine column */}
+      {[0, 1, 2, 3, 4].map((i) => {
+        const y = 300 + i * 32;
+        const w = 34 - i * 2;
+        return (
+          <Mech key={i} p={[[500 - w, y], [500 + w, y], [500 + w - 3, y + 26], [500 - w + 3, y + 26]]} face={i % 2 ? FACE : FACE_LIGHT} d={[0, 4]}>
+            <Seam p={[[500, y + 4], [500, y + 22]]} color={INK_FAINT} />
+            <rect x={496} y={y + 10} width={8} height={5} rx={1} fill={i === 2 ? ACCENT : SIDE} stroke={INK} strokeWidth={0.6} />
+          </Mech>
+        );
+      })}
+
+      {/* hip mechanism: actuators either side, crotch joint */}
+      {[418, 582].map((x) => (
+        <Drum key={x} c={[x, 520]} r={28} rings={[0.72, 0.36]} bolts={6} d={[0, 6]} />
+      ))}
+      <Mech p={[[478, 520], [522, 520], [516, 580], [484, 580]]} />
+    </g>
+  );
+}
+
+/* ---------- 01 · pelvis and thighs ---------- */
+function Thigh() {
+  const outer: P[] = [[388, 532], [446, 536], [470, 566], [468, 650], [458, 740], [396, 740], [380, 650], [378, 570]];
+  return (
+    <g mask="url(#legMask)">
+      {/* inner muscle actuator, visible beside the plate */}
+      <Mech p={[[452, 548], [476, 560], [478, 700], [460, 700]]}>
+        <Seam p={[[466, 570], [468, 690]]} color={INK_FAINT} />
+      </Mech>
+      <Plate p={outer}>
+        <Seam p={[[412, 560], [404, 720]]} color={DS} />
+        <path d={pathOf([[420, 590], [452, 592], [452, 650], [424, 652]])} fill="none" stroke={DS} strokeWidth={0.9} />
+        <Shade p={[[380, 650], [404, 650], [404, 740], [396, 740]]} />
+        <Shade p={[[446, 536], [470, 566], [462, 568], [440, 542]]} />
+        <Slit a={[440, 604]} b={[440, 628]} w={3} />
+        <Rivet p={[396, 552]} />
+        <Rivet p={[454, 556]} />
+      </Plate>
+    </g>
+  );
+}
+
+function Pelvis() {
+  const plate = sym([[500, 454], [466, 454], [442, 466], [428, 490], [446, 512], [470, 524], [484, 566], [500, 572]]);
+  const hip: P[] = [[414, 468], [392, 486], [390, 520], [412, 516], [426, 492]];
+  return (
+    <g>
+      <Thigh />
+      <g transform={`matrix(-1 0 0 1 ${2 * AXIS} 0)`}>
+        <Thigh />
+      </g>
+      {[hip, mx(hip)].map((h, i) => (
+        <Plate key={i} p={h}>
+          <Rivet p={[i ? 600 : 400, 494]} r={1.8} />
+        </Plate>
+      ))}
+      <Plate p={plate}>
+        <Seam p={[[466, 468], [534, 468]]} color={DS} />
+        <path d={pathOf([[478, 482], [522, 482], [516, 530], [484, 530]])} fill="none" stroke={DS} strokeWidth={0.9} />
+        <Seam p={[[500, 530], [500, 566]]} color={DS_FAINT} />
+        <Shade p={[[470, 524], [484, 566], [500, 572], [500, 552], [486, 520]]} />
+        <Shade p={[[530, 524], [516, 566], [500, 572], [500, 552], [514, 520]]} />
+        {[[452, 476], [548, 476], [486, 556], [514, 556]].map((p, i) => (
+          <Rivet key={i} p={p as P} r={1.8} />
+        ))}
+      </Plate>
+    </g>
+  );
+}
+
+/* ---------- 02 · chest armour ---------- */
+function Chest() {
+  const plate = sym([
+    [500, 242],
+    [480, 242],
+    [470, 229],
+    [432, 234],
+    [406, 250],
+    [398, 300],
+    [406, 338],
+    [430, 372],
+    [452, 380],
+    [472, 352],
+    [500, 352],
+  ]);
+  return (
+    <Plate p={plate} w={1.45}>
+      {/* collar plates */}
+      <path d="M470 229 L480 242 L520 242 L530 229" fill="none" stroke={DS} strokeWidth={1} />
+      {/* pectoral seams */}
+      <path d="M404 296 C 440 306, 470 312, 500 312 C 530 312, 560 306, 596 296" fill="none" stroke={DS} strokeWidth={1} />
+      <path d="M432 236 L446 286 M568 236 L554 286" fill="none" stroke={DS} strokeWidth={0.9} />
+      <Seam p={[[500, 312], [500, 352]]} color={DS} />
+      {/* lower plate break */}
+      <path d="M420 340 L452 332 L472 352 M580 340 L548 332 L528 352" fill="none" stroke={DS} strokeWidth={0.9} />
+      {/* status light */}
+      <rect x={478} y={264} width={44} height={9} rx={3} fill={CREVICE} />
+      <rect x={481} y={266.5} width={38} height={4} rx={2} fill="url(#accentGrad)" />
+      {/* shading under the pectorals and on the outer flanks */}
+      <Shade p={[[406, 338], [430, 372], [452, 380], [448, 362], [420, 340]]} />
+      <Shade p={[[594, 338], [570, 372], [548, 380], [552, 362], [580, 340]]} />
+      <Shade p={[[398, 300], [406, 338], [414, 336], [408, 300]]} />
+      <path d="M440 300 C 466 306, 488 308, 500 308" fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={1.2} />
+      {[[424, 254], [576, 254], [418, 326], [582, 326], [470, 326], [530, 326], [456, 276], [544, 276]].map((p, i) => (
+        <Rivet key={i} p={p as P} />
+      ))}
+    </Plate>
+  );
+}
+
+/* ---------- 03 · head ---------- */
+function EarPod({ c }: { c: P }) {
+  return (
+    <g>
+      <circle cx={c[0]} cy={c[1] + 4} r={16} fill={SIDE} />
+      <circle cx={c[0]} cy={c[1]} r={16} fill={FACE} stroke={INK} strokeWidth={1.2} />
+      <path d={circlePath(c, 11)} fill="none" stroke="url(#accentGrad)" strokeWidth={3.4} />
+      <circle cx={c[0]} cy={c[1]} r={5.5} fill={SIDE} stroke={INK_SOFT} strokeWidth={0.8} />
+    </g>
+  );
+}
+
+function Head() {
+  const helmet = sym([[500, 50], [470, 54], [448, 70], [436, 98], [433, 134], [440, 164], [456, 188], [480, 200], [500, 203]]);
+  const visor = sym([[500, 96], [466, 98], [450, 114], [450, 146], [464, 170], [484, 184], [500, 188]]);
+  return (
+    <g>
+      <Plate p={helmet} w={1.45}>
+        {/* crown panel */}
+        <path d={pathOf([[478, 58], [522, 58], [532, 84], [468, 84]])} fill="none" stroke={DS} strokeWidth={1} />
+        <path d="M448 92 C 470 86, 530 86, 552 92" fill="none" stroke={DS} strokeWidth={0.9} />
+        <Shade p={[[440, 164], [456, 188], [480, 200], [480, 192], [460, 182], [446, 162]]} />
+        <Shade p={[[560, 164], [544, 188], [520, 200], [520, 192], [540, 182], [554, 162]]} />
+        <path d="M452 82 C 462 66, 480 58, 496 56" fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={1.4} />
+      </Plate>
+      {/* visor */}
+      <path d={pathOf(visor)} fill="#06070a" stroke={DARK_INK} strokeWidth={1.4} />
+      <path d={pathOf(visor)} fill="url(#hatch)" opacity={0.25} />
+      <path d="M460 116 C 470 104, 488 100, 504 100" fill="none" stroke={INK} strokeOpacity={0.5} strokeWidth={1.4} strokeLinecap="round" />
+      <path d="M458 132 C 462 124, 468 118, 476 114" fill="none" stroke={INK} strokeOpacity={0.25} strokeWidth={1} strokeLinecap="round" />
+      <EarPod c={[436, 132]} />
+      <EarPod c={[564, 132]} />
+    </g>
+  );
+}
+
+/* ---------- 04 · shoulder and upper arm (viewer's left; mirrored) ---------- */
+const SH: P = [394, 266];
+const EL: P = [354, 436];
+const WR: P = [336, 566];
+
 function UpperArm() {
-  const L = Math.hypot(EL[0] - SH[0], EL[1] - SH[1]);
-  const u = UP_U;
+  const pauldron: P[] = [[396, 238], [366, 240], [342, 256], [328, 290], [330, 330], [350, 336], [358, 304], [374, 280], [394, 272]];
   return (
     <g>
-      <Solid p={link(SH, EL, 86, 68)}>
-        {/* bicep actuator cover */}
-        <path d={pathOf(link(along(SH, u, L * 0.2), along(SH, u, L * 0.76), 52, 44))} fill={FACE_LIGHT} stroke={INK} strokeWidth={1.1} />
-        <path d={pathOf(link(along(SH, u, L * 0.2), along(SH, u, L * 0.76), 52, 44))} fill="url(#faceLight)" />
-        <Seam p={[along(SH, u, L * 0.48, -24), along(SH, u, L * 0.48, 22)]} />
-        <Seam p={[along(SH, u, L * 0.3, 0), along(SH, u, L * 0.68, 0)]} color={INK_FAINT} />
-        {/* cable bundle on the back edge */}
-        <path d={pathOf([along(SH, u, 40, -36), along(SH, u, L * 0.5, -40), along(SH, u, L - 40, -30)], false)} fill="none" stroke={INK} strokeWidth={3.4} strokeLinecap="round" />
-        <path d={pathOf([along(SH, u, 40, -36), along(SH, u, L * 0.5, -40), along(SH, u, L - 40, -30)], false)} fill="none" stroke={CREVICE} strokeWidth={1.4} strokeLinecap="round" />
-        <Bolt p={along(SH, u, L * 0.22, 30)} />
-        <Bolt p={along(SH, u, L * 0.78, 26)} />
-        <Slash p={[along(SH, u, L * 0.3, 34), along(SH, u, L * 0.74, 30), along(SH, u, L * 0.74, 27), along(SH, u, L * 0.3, 31)]} />
-      </Solid>
+      {/* core strut, upper arm plate */}
+      <Mech p={link([382, 280], [356, 430], 30, 26)} />
+      <Plate p={link([370, 318], [358, 412], 46, 38)}>
+        <Seam p={[[352, 340], [388, 344]]} color={DS} />
+        <Seam p={[[370, 352], [362, 404]]} color={DS_FAINT} />
+        <Shade p={[[346, 330], [352, 330], [342, 408], [338, 404]]} />
+        <Rivet p={[366, 328]} r={1.8} />
+        <Rivet p={[360, 400]} r={1.8} />
+      </Plate>
+      {/* shoulder actuator with an orange ring */}
+      <Drum c={SH} r={27} rings={[0.74, 0.36]} bolts={6} d={[0, 6]} accent={false} />
+      <path d={circlePath(SH, 14)} fill="none" stroke="url(#accentGrad)" strokeWidth={3.2} />
+      <circle cx={SH[0]} cy={SH[1]} r={5} fill={SIDE} stroke={INK_SOFT} strokeWidth={0.8} />
+      <Plate p={pauldron} w={1.4}>
+        <path d="M340 262 C 348 254, 360 248, 376 246" fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={1.3} />
+        <Seam p={[[334, 300], [356, 300]]} color={DS} />
+        <Shade p={[[330, 330], [350, 336], [352, 324], [334, 318]]} />
+        <Rivet p={[346, 276]} />
+        <Rivet p={[340, 318]} r={1.8} />
+      </Plate>
     </g>
   );
 }
 
-/* ---------- 03 · elbow ---------- */
-function Elbow() {
-  return <Drum c={EL} r={38} rings={[0.74, 0.34]} bolts={6} />;
-}
-
-/* ---------- 04 · forearm ---------- */
+/* ---------- 05 · elbow and forearm ---------- */
 function Forearm() {
-  const L = Math.hypot(WR[0] - EL[0], WR[1] - EL[1]);
-  const u = FO_U;
   return (
     <g>
-      <Solid p={link(EL, WR, 72, 50, true, false)}>
-        {/* tendon lines */}
-        {[-12, 0, 12].map((t) => (
-          <Seam key={t} p={[along(EL, u, L * 0.18, t * 0.9), along(EL, u, L * 0.95, t * 0.6)]} color={t === 0 ? INK_SOFT : INK_FAINT} />
-        ))}
-        <Seam p={[along(EL, u, L * 0.36, -32), along(EL, u, L * 0.36, 31)]} />
-        <Seam p={[along(EL, u, L * 0.86, -25), along(EL, u, L * 0.86, 25)]} />
-        {/* access panel */}
-        {(() => {
-          const c = along(EL, u, L * 0.58, -8);
-          const ang = (Math.atan2(u[1], u[0]) * 180) / Math.PI + 180;
-          return (
-            <g transform={`rotate(${ang} ${c[0]} ${c[1]})`}>
-              <rect x={c[0] - 16} y={c[1] - 9} width={32} height={18} rx={3} fill="#17181c" stroke={INK} strokeWidth={1} />
-              <circle cx={c[0] - 8} cy={c[1]} r={3.4} fill={ACCENT} />
-              <path d={`M${c[0] - 1} ${c[1] - 4} h12 M${c[0] - 1} ${c[1]} h9 M${c[0] - 1} ${c[1] + 4} h12`} stroke={INK_SOFT} strokeWidth={0.7} />
-            </g>
-          );
-        })()}
-        <Slash p={[along(EL, u, L * 0.4, 30), along(EL, u, L * 0.84, 23), along(EL, u, L * 0.84, 20), along(EL, u, L * 0.4, 27)]} />
-      </Solid>
-    </g>
-  );
-}
-
-/* ---------- 05 · wrist ---------- */
-function Wrist() {
-  const u = FO_U;
-  return (
-    <g>
-      <Solid p={link(WR, along(WR, u, 30), 50, 48, false, false)} face={FACE_LIGHT}>
-        {[5, 25].map((s) => (
-          <Seam key={s} p={[along(WR, u, s, -23), along(WR, u, s, 23)]} />
-        ))}
-      </Solid>
-      <Solid p={link(along(WR, u, 10), along(WR, u, 19), 56, 56, false, false)} face={ACCENT} side="#7a2a10" hatch="hatchDense" w={1.2}>
-        <Seam p={[along(WR, u, 14.5, -26), along(WR, u, 14.5, 26)]} color={CREVICE} w={0.8} />
-      </Solid>
+      <Mech p={link(EL, WR, 26, 22)} />
+      <Drum c={EL} r={17} rings={[0.6]} bolts={0} d={[0, 5]} />
+      <Plate p={[[330, 452], [372, 456], [370, 500], [356, 550], [326, 550], [320, 500]]}>
+        <Seam p={[[326, 470], [370, 474]]} color={DS} />
+        <Seam p={[[350, 482], [344, 540]]} color={DS_FAINT} />
+        <Shade p={[[320, 500], [326, 550], [334, 550], [328, 500]]} />
+        <Slit a={[364, 490]} b={[360, 520]} w={3} />
+        <Rivet p={[334, 462]} r={1.8} />
+        <Rivet p={[362, 464]} r={1.8} />
+      </Plate>
+      {/* wrist collar */}
+      <Mech p={[[322, 552], [354, 552], [352, 570], [324, 570]]} face={FACE_LIGHT}>
+        <Seam p={[[324, 561], [352, 561]]} color={INK_FAINT} />
+      </Mech>
     </g>
   );
 }
@@ -147,62 +325,91 @@ function finger(base: P, dir: P, lens: number[], widths: number[], curls: number
   const segs = lens.map((l, i) => {
     d = norm(rot(d, curls[i]));
     const q = add(p, mul(d, l));
-    const seg = { a: p, b: q, w: widths[i], d };
+    const s = { a: p, b: q, w: widths[i], d };
     p = q;
-    return seg;
+    return s;
   });
   const tip = segs[segs.length - 1];
-  const pad = add(tip.b, mul(norm([tip.d[1] * -1, tip.d[0]]), -tip.w * 0.15));
   return (
     <g key={key}>
       {segs.map((s, i) => (
-        <Solid key={i} p={link(s.a, s.b, s.w, s.w * 0.94)} d={[5, -3.5]} face={i % 2 ? FACE : FACE_LIGHT} w={1.15}>
-          <Seam p={[add(s.a, mul(norm([-s.d[1], s.d[0]]), s.w * 0.36)), add(s.a, mul(norm([-s.d[1], s.d[0]]), -s.w * 0.36))]} color={INK_SOFT} />
-        </Solid>
+        <g key={i}>
+          <Plate p={link(s.a, s.b, s.w, s.w * 0.92)} d={[0, 3]} w={1} face={i === 1 ? CREAM_LIGHT : CREAM} />
+          {/* knuckle */}
+          <circle cx={s.a[0]} cy={s.a[1]} r={s.w * 0.32} fill={FACE} stroke={INK_SOFT} strokeWidth={0.7} />
+        </g>
       ))}
-      <circle cx={pad[0]} cy={pad[1]} r={tip.w * 0.36} fill="url(#accentGrad)" stroke={INK} strokeWidth={0.8} />
-      <circle cx={pad[0]} cy={pad[1]} r={tip.w * 0.36} fill="url(#tactile)" />
+      <circle cx={tip.b[0]} cy={tip.b[1]} r={tip.w * 0.36} fill="url(#accentGrad)" stroke={DARK_INK} strokeWidth={0.7} />
+      <circle cx={tip.b[0]} cy={tip.b[1]} r={tip.w * 0.36} fill="url(#tactile)" />
     </g>
   );
 }
 
 function Hand() {
-  const u = FO_U;
-  const palm: P[] = [along(WR, u, 30, -29), along(WR, u, 80, -32), along(WR, u, 84, -10), along(WR, u, 82, 26), along(WR, u, 30, 29)];
-  // fingers further from the viewer (top edge) are drawn first
-  const offsets = [-23, -8, 7, 21];
-  const lens = [
-    [22, 17, 13],
-    [25, 19, 15],
-    [24, 18, 14],
-    [20, 15, 12],
+  const down: P = [0, 1];
+  const fingers: { x: number; l: number[]; c: number[] }[] = [
+    { x: 322, l: [15, 12, 10], c: [6, -10, -14] },
+    { x: 331, l: [17, 13, 11], c: [2, -10, -14] },
+    { x: 340, l: [17, 13, 11], c: [-2, -12, -14] },
+    { x: 348, l: [14, 11, 9], c: [-6, -14, -16] },
   ];
   return (
-    <g>
-      {offsets.map((t, i) =>
-        finger(along(WR, u, 80, t), u, lens[i], [12.5, 11, 9.5], [-10 - i * 2, -22, -20], `f${i}`),
-      )}
-      <Solid p={palm}>
-        <Seam p={[along(WR, u, 72, -28), along(WR, u, 72, 22)]} color={INK_SOFT} />
-        <path d={pathOf([along(WR, u, 42, -14), along(WR, u, 62, -14), along(WR, u, 62, 10), along(WR, u, 42, 10)])} fill="none" stroke={INK_FAINT} strokeWidth={0.9} />
-        {offsets.map((t) => (
-          <Bolt key={t} p={along(WR, u, 76, t)} r={1.7} />
-        ))}
-        <Slash p={[along(WR, u, 34, 25), along(WR, u, 78, 22), along(WR, u, 78, 25), along(WR, u, 34, 28)]} />
-      </Solid>
-      {finger(along(WR, u, 46, 26), rot(u, -58), [22, 18], [15, 12], [0, -18], "thumb")}
+    <g transform="translate(336 572) scale(1.3) translate(-336 -572)">
+      {fingers.map((f, i) => finger([f.x, 610], down, f.l, [8.5, 7.5, 6.5], f.c, `f${i}`))}
+      <Plate p={[[322, 572], [352, 572], [358, 592], [354, 614], [318, 614], [316, 592]]}>
+        <Seam p={[[320, 600], [354, 600]]} color={DS} />
+        <Rivet p={[337, 584]} r={1.7} />
+        <Shade p={[[316, 592], [318, 614], [324, 614], [322, 592]]} />
+      </Plate>
+      {/* thumb, on the body side */}
+      {finger([354, 590], rot(down, -38), [15, 12], [9, 7.5], [0, -16], "thumb")}
     </g>
   );
 }
 
 const C = LAYER_COPY;
 const parts: PartDef[] = [
-  { key: "torso", n: "01", ...C["01"], explode: { x: 22, y: -22 }, anchor: [736, 290], label: { x: 796, y: 236, align: "start" }, z: 0, draw: Torso, over: ShoulderActuator },
-  { key: "upper", n: "02", ...C["02"], explode: { x: 34, y: 44, r: 5 }, anchor: [586, 326], label: { x: 796, y: 392, align: "start" }, z: 1, draw: UpperArm },
-  { key: "elbow", n: "03", ...C["03"], explode: { x: 100, y: 84 }, anchor: [538, 400], label: { x: 796, y: 540, align: "start" }, z: 4, draw: Elbow },
-  { key: "fore", n: "04", ...C["04"], explode: { x: -14, y: 78, r: -3 }, anchor: [420, 392], label: { x: 330, y: 560, align: "end" }, z: 2, draw: Forearm },
-  { key: "wrist", n: "05", ...C["05"], explode: { x: -64, y: 40 }, anchor: [318, 362], label: { x: 196, y: 452, align: "end" }, z: 3, draw: Wrist },
-  { key: "hand", n: "06", ...C["06"], explode: { x: -118, y: -48, r: -8 }, anchor: [262, 300], label: { x: 156, y: 166, align: "end" }, z: 5, draw: Hand },
+  {
+    key: "pelvis", n: "01", ...C["01"], z: 0, draw: Pelvis,
+    explode: { x: 0, y: 52 }, anchor: [396, 498],
+    label: { x: 210, y: 470, align: "end" }, phoneLabel: { x: 500, y: 1000, align: "middle" }, phoneAnchor: [500, 540],
+  },
+  {
+    key: "chest", n: "02", ...C["02"], z: 3, draw: Chest,
+    explode: { x: 0, y: -26, s: 1.06 }, anchor: [592, 300],
+    label: { x: 790, y: 300, align: "start" }, phoneLabel: { x: 850, y: -100, align: "end" },
+  },
+  {
+    key: "head", n: "03", ...C["03"], z: 4, draw: Head,
+    explode: { x: 0, y: -62 }, anchor: [580, 132],
+    label: { x: 790, y: 96, align: "start" }, phoneLabel: { x: 500, y: -235, align: "middle" }, phoneAnchor: [500, 54],
+  },
+  {
+    key: "upper", n: "04", ...C["04"], z: 2, draw: UpperArm, mirror: true,
+    explode: { x: -52, y: -14, r: 5 }, anchor: [330, 292],
+    label: { x: 210, y: 236, align: "end" }, phoneLabel: { x: 150, y: -100, align: "start" },
+  },
+  {
+    key: "fore", n: "05", ...C["05"], z: 1, draw: Forearm, mirror: true, anchorMirrored: true,
+    explode: { x: -76, y: 26, r: 6 }, anchor: [674, 500],
+    label: { x: 790, y: 520, align: "start" }, phoneLabel: { x: 850, y: 880, align: "end" },
+  },
+  {
+    key: "hand", n: "06", ...C["06"], z: 5, draw: Hand, mirror: true,
+    explode: { x: -92, y: 70, r: 10 }, anchor: [314, 606],
+    label: { x: 190, y: 730, align: "end" }, phoneLabel: { x: 150, y: 880, align: "start" },
+  },
 ];
 
-export const HUMANOID: Robot = { id: "humanoid", name: "Humanoid arm", drawingNo: "ADF-002", parts, floor: null };
+export const HUMANOID: Robot = {
+  id: "humanoid",
+  name: "Humanoid",
+  drawingNo: "ADF-002",
+  parts,
+  floor: null,
+  axis: AXIS,
+  frame: Frame,
+  viewBox: "-30 -40 1060 820",
+  phoneViewBox: "130 -320 740 1370",
+  phoneK: 0.6,
+};

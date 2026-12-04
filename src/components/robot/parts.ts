@@ -8,17 +8,27 @@ export type PartDef = {
   title: string;
   sub: string;
   /** Where the part moves to when the drawing is fully open (SVG units). */
-  explode: { x: number; y: number; r?: number };
+  explode: { x: number; y: number; r?: number; s?: number };
   /** Point on the assembled part where the label's leader line starts. */
   anchor: P;
   /** Fixed label position; the leader runs from the opened part to here. */
-  label: { x: number; y: number; align: "start" | "end" };
+  label: Label;
+  /** Label position on phones, where the sheet is portrait. */
+  phoneLabel: Label;
+  /** Leader start on phones, when it differs from anchor (e.g. a centred label). */
+  phoneAnchor?: P;
+  /** Draw a mirrored copy about the robot's centre line that opens the opposite way (arms, hands). */
+  mirror?: boolean;
+  /** The anchor is on the mirrored copy, so the leader follows that copy. */
+  anchorMirrored?: boolean;
   /** Drawing order: lower draws first (further back). */
   z: number;
   draw: () => ReactNode;
   /** Optional layer drawn on top of every part, moving with this part. */
   over?: () => ReactNode;
 };
+
+export type Label = { x: number; y: number; align: "start" | "end" | "middle" };
 
 export type Robot = {
   id: "manipulator" | "humanoid";
@@ -27,6 +37,15 @@ export type Robot = {
   parts: PartDef[];
   /** Floor line y, or null for robots that aren't floor-mounted. */
   floor: number | null;
+  /** SVG viewBox on desktop and tablet, and on phones (portrait, labels above and below). */
+  viewBox: string;
+  phoneViewBox: string;
+  /** How far parts travel on phones, relative to desktop. */
+  phoneK: number;
+  /** Centre line for mirrored parts. */
+  axis?: number;
+  /** Static structure drawn behind every part (it never moves). */
+  frame?: () => ReactNode;
 };
 
 /** The six data layers, shared by both robots so the story stays the same when you switch. */

@@ -22,23 +22,24 @@ const SWAP_MS = 4500;
 /** How many parts are open (they open 06 → 01). */
 const countOpen = (p: number) => NUMBERS.filter((n) => openAmount(n, p) >= 0.65).length;
 
-const LG = "(min-width: 1024px)";
-function useIsDesktop() {
+/** Phones and portrait tablets get the portrait sheet; landscape screens the wide one. */
+const PHONE = "(max-width: 639px), (max-width: 1023px) and (max-aspect-ratio: 1/1)";
+function useIsPhone() {
   return useSyncExternalStore(
     (cb) => {
-      const m = window.matchMedia(LG);
+      const m = window.matchMedia(PHONE);
       m.addEventListener("change", cb);
       return () => m.removeEventListener("change", cb);
     },
-    () => window.matchMedia(LG).matches,
-    () => true,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
   );
 }
 
 export function RobotHero() {
   const track = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const desktop = useIsDesktop();
+  const phone = useIsPhone();
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const full = useTransform(scrollYProgress, () => 1);
   const progress = reduce ? full : scrollYProgress;
@@ -67,7 +68,7 @@ export function RobotHero() {
 
   return (
     <section id="overview" className="relative" aria-label="Overview">
-      {/* phones: copy in normal flow, then the drawing pins below it */}
+      {/* phones and tablets: copy in normal flow, then the drawing pins below it */}
       <div className="px-3 pt-3 lg:hidden">
         <div className="relative overflow-hidden rounded-[22px] border border-white/[.06] bg-panel px-5 pt-[104px] pb-9">
           <Copy />
@@ -106,12 +107,11 @@ export function RobotHero() {
                       exit={{ opacity: 0, x: -48 }}
                       transition={{ duration: 0.65, ease: EASE }}
                     >
-                      <RobotDrawing robot={robot} progress={progress} compact={!desktop} className="h-full w-full" />
+                      <RobotDrawing robot={robot} progress={progress} phone={phone} className="h-full w-full" />
                     </motion.div>
                   </AnimatePresence>
                 </div>
 
-                <MobileReadout opened={opened} className="lg:hidden" />
                 <TitleBlock robot={robot.name} drawingNo={robot.drawingNo} sheet={robotIdx + 1} className="absolute right-0 bottom-0 hidden lg:block" />
               </div>
             </div>
@@ -249,37 +249,6 @@ function PartsList({ opened, className = "" }: { opened: number; className?: str
       <p className={`mt-4 text-[14px] text-dim transition-opacity duration-500 ${opened === 6 ? "opacity-100" : "opacity-0"}`}>
         Every part of the motion, captured as a learning signal.
       </p>
-    </div>
-  );
-}
-
-function MobileReadout({ opened, className = "" }: { opened: number; className?: string }) {
-  const latest = opened > 0 ? NUMBERS[6 - opened] : null;
-  return (
-    <div className={`border-t border-white/[.08] pt-3 ${className}`} aria-live="polite">
-      <div className="flex items-center gap-3 font-mono text-[10.5px] tracking-[0.1em] text-faint uppercase">
-        <span>Parts</span>
-        <span className="flex flex-1 gap-1" aria-hidden>
-          {NUMBERS.map((n, i) => (
-            <span key={n} className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/[.08]">
-              <span className="bg-grad block h-full origin-left transition-transform duration-500" style={{ transform: `scaleX(${i < opened ? 1 : 0})` }} />
-            </span>
-          ))}
-        </span>
-        <span className="tabular-nums">{opened} / 6</span>
-      </div>
-      <div className="mt-2 min-h-[58px]">
-        {!latest && <p className="text-[14px] text-dim">Scroll to open the robot and see what we capture from each part.</p>}
-        {latest && (
-          <>
-            <p className="text-[15px] text-fg">
-              <span className="mr-2 font-mono text-[11px] text-amber">{latest}</span>
-              {LAYER_COPY[latest].title}
-            </p>
-            <p className="mt-0.5 font-mono text-[11.5px] text-dim">{LAYER_COPY[latest].sub}</p>
-          </>
-        )}
-      </div>
     </div>
   );
 }

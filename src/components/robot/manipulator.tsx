@@ -235,12 +235,12 @@ function Gripper() {
 
 const C = LAYER_COPY;
 const parts: PartDef[] = [
-  { key: "base", n: "01", ...C["01"], explode: { x: 0, y: 28 }, anchor: [658, 486], label: { x: 760, y: 512, align: "start" }, z: 0, draw: Base },
-  { key: "upper", n: "02", ...C["02"], explode: { x: 56, y: 16, r: 5 }, anchor: [560, 300], label: { x: 760, y: 352, align: "start" }, z: 1, draw: UpperArm },
-  { key: "elbow", n: "03", ...C["03"], explode: { x: 112, y: -26 }, anchor: [626, 206], label: { x: 760, y: 168, align: "start" }, z: 5, draw: Elbow },
-  { key: "fore", n: "04", ...C["04"], explode: { x: -26, y: -52, r: -4 }, anchor: [450, 196], label: { x: 330, y: 104, align: "end" }, z: 2, draw: Forearm },
-  { key: "wrist", n: "05", ...C["05"], explode: { x: -70, y: 26 }, anchor: [322, 290], label: { x: 210, y: 400, align: "end" }, z: 3, draw: Wrist },
-  { key: "grip", n: "06", ...C["06"], explode: { x: -128, y: -8, r: -6 }, anchor: [250, 250], label: { x: 150, y: 196, align: "end" }, z: 4, draw: Gripper },
+  { key: "base", n: "01", ...C["01"], explode: { x: 0, y: 28 }, anchor: [658, 486], label: { x: 760, y: 512, align: "start" }, phoneLabel: { x: 500, y: 810, align: "middle" }, phoneAnchor: [540, 500], z: 0, draw: Base },
+  { key: "upper", n: "02", ...C["02"], explode: { x: 56, y: 16, r: 5 }, anchor: [560, 300], label: { x: 760, y: 352, align: "start" }, phoneLabel: { x: 850, y: 690, align: "end" }, z: 1, draw: UpperArm },
+  { key: "elbow", n: "03", ...C["03"], explode: { x: 112, y: -26 }, anchor: [626, 206], label: { x: 760, y: 168, align: "start" }, phoneLabel: { x: 850, y: -40, align: "end" }, z: 5, draw: Elbow },
+  { key: "fore", n: "04", ...C["04"], explode: { x: -26, y: -52, r: -4 }, anchor: [450, 196], label: { x: 330, y: 104, align: "end" }, phoneLabel: { x: 450, y: -160, align: "middle" }, z: 2, draw: Forearm },
+  { key: "wrist", n: "05", ...C["05"], explode: { x: -70, y: 26 }, anchor: [322, 290], label: { x: 210, y: 400, align: "end" }, phoneLabel: { x: 130, y: 690, align: "start" }, z: 3, draw: Wrist },
+  { key: "grip", n: "06", ...C["06"], explode: { x: -128, y: -8, r: -6 }, anchor: [250, 250], label: { x: 150, y: 196, align: "end" }, phoneLabel: { x: 130, y: -40, align: "start" }, z: 4, draw: Gripper },
 ];
 
-export const MANIPULATOR: Robot = { id: "manipulator", name: "Manipulator", drawingNo: "ADF-001", parts, floor: 584 };
+export const MANIPULATOR: Robot = { id: "manipulator", name: "Manipulator", drawingNo: "ADF-001", parts, floor: 584, viewBox: "-10 60 1010 580", phoneViewBox: "110 -230 760 1120", phoneK: 0.6 };

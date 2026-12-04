@@ -21,6 +21,12 @@ export const CREVICE = "#030304";
 export const ACCENT = "#ee5524";
 export const ACCENT_2 = "#f9a11b";
 
+/* ---------- armour palette (cream plates, inked dark) ---------- */
+export const CREAM = "#d8d2c3";
+export const CREAM_LIGHT = "#e7e2d5";
+export const CREAM_SIDE = "#7d786c";
+export const DARK_INK = "#17181b";
+
 /** Depth direction: faces recede up and to the right. */
 export const DEPTH: P = [15, -10];
 
@@ -130,6 +136,9 @@ export function Solid({
   side = SIDE,
   hatch = "hatch",
   w = 1.35,
+  ink = INK,
+  light = "faceLight",
+  texture,
   children,
 }: {
   p: P[];
@@ -138,6 +147,9 @@ export function Solid({
   side?: string;
   hatch?: string | null;
   w?: number;
+  ink?: string;
+  light?: string;
+  texture?: string;
   children?: ReactNode;
 }) {
   const quads = sideQuads(p, d);
@@ -151,11 +163,12 @@ export function Solid({
       ))}
       {hatch &&
         quads.map((q, i) => <path key={`h${i}`} d={pathOf(q)} fill={`url(#${hatch})`} />)}
-      <Ink d={silhouette(p, quads)} w={w * 0.85} ghost={false} />
+      <Ink d={silhouette(p, quads)} w={w * 0.85} ghost={false} color={ink} />
       <path d={pathOf(p)} fill={face} />
       {/* soft highlight along the top-left of the face */}
-      <path d={pathOf(p)} fill="url(#faceLight)" />
-      <Ink d={pathOf(p)} w={w} />
+      <path d={pathOf(p)} fill={`url(#${light})`} />
+      {texture && <path d={pathOf(p)} fill={`url(#${texture})`} />}
+      <Ink d={pathOf(p)} w={w} color={ink} />
       {children}
     </g>
   );
@@ -290,6 +303,27 @@ export function SketchDefs() {
         <stop offset=".55" stopColor="#fff" stopOpacity="0" />
         <stop offset="1" stopColor="#000" stopOpacity=".25" />
       </linearGradient>
+      <pattern id="hatchDark" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="4" stroke={DARK_INK} strokeOpacity=".5" strokeWidth=".8" />
+      </pattern>
+      <pattern id="pencil" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+        <line x1="0" y1="0" x2="0" y2="7" stroke={DARK_INK} strokeOpacity=".07" strokeWidth=".7" />
+      </pattern>
+      <pattern id="shadeDark" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="3" stroke={DARK_INK} strokeOpacity=".32" strokeWidth=".7" />
+      </pattern>
+      <linearGradient id="creamLight" x1="0" y1="0" x2="0.6" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity=".35" />
+        <stop offset=".45" stopColor="#fff" stopOpacity="0" />
+        <stop offset="1" stopColor="#3a352b" stopOpacity=".35" />
+      </linearGradient>
+      <linearGradient id="legFade" gradientUnits="userSpaceOnUse" x1="0" y1="600" x2="0" y2="720">
+        <stop offset="0" stopColor="#fff" />
+        <stop offset="1" stopColor="#000" />
+      </linearGradient>
+      <mask id="legMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1400" height="1200">
+        <rect x="-200" y="-200" width="1400" height="1200" fill="url(#legFade)" />
+      </mask>
       <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor={ACCENT_2} />
         <stop offset="1" stopColor={ACCENT} />
