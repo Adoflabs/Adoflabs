@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/Navbar";
-import { Hero } from "@/components/hero/Hero";
+import { RobotHero } from "@/components/robot/RobotHero";
 import { SECTIONS } from "@/lib/sections";
 
 export default function Home() {
@@ -8,7 +8,7 @@ export default function Home() {
     <>
       <Navbar />
       <main>
-        <Hero />
+        <RobotHero />
         {/* Placeholder until section 02 is built — lets the navbar's detached state be seen. */}
         <section id={next.id} className="flex min-h-[70vh] items-center justify-center px-6">
           <div className="text-center">
