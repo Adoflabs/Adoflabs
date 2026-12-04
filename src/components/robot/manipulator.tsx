@@ -28,14 +28,14 @@ import {
 } from "./sketch";
 
 /* ---------- key joints (assembled pose) ---------- */
-const SHOULDER: P = [516, 402];
-const ELBOW: P = [574, 212];
-const WRIST: P = [338, 262];
-const FORE_U = norm(sub(WRIST, [566, 206])); // forearm axis, elbow → wrist
+export const SHOULDER: P = [516, 402];
+export const ELBOW: P = [574, 212];
+export const WRIST: P = [338, 262];
+export const FORE_U = norm(sub(WRIST, [566, 206])); // forearm axis, elbow → wrist
 const UPPER_U = norm(sub(ELBOW, SHOULDER));
 
 /* ---------- 01 · base ---------- */
-function Base() {
+export function Base() {
   return (
     <g>
       <Solid p={roundRect(380, 566, 300, 18, 3)} />
@@ -69,7 +69,7 @@ function Base() {
 }
 
 /* ---------- 02 · upper arm ---------- */
-function UpperArm() {
+export function UpperArm() {
   const a = SHOULDER;
   const b = ELBOW;
   const u = UPPER_U;
@@ -101,12 +101,12 @@ function UpperArm() {
 }
 
 /* ---------- 03 · elbow drive ---------- */
-function Elbow() {
+export function Elbow() {
   return <Drum c={ELBOW} r={52} rings={[0.8, 0.44]} ticks={24} bolts={6} />;
 }
 
 /* ---------- 04 · forearm ---------- */
-function Forearm() {
+export function Forearm() {
   const a: P = [566, 206];
   const b = WRIST;
   const u = FORE_U;
@@ -175,7 +175,7 @@ function Forearm() {
 }
 
 /* ---------- 05 · wrist with force/torque ring ---------- */
-function Wrist() {
+export function Wrist() {
   const b = WRIST;
   const u = FORE_U;
   return (
@@ -193,32 +193,36 @@ function Wrist() {
 }
 
 /* ---------- 06 · gripper with tactile pads ---------- */
-function Gripper() {
+/** One finger of the gripper (side −1 is behind the palm, +1 in front). */
+export function GripperFinger({ side }: { side: 1 | -1 }) {
+  const b = WRIST;
+  const u = FORE_U;
+  const o = 19 * side;
+  const pts: P[] = [
+    along(b, u, 70, o - 6),
+    along(b, u, 118, o - 6),
+    along(b, u, 130, o - 2 * side - 3 * side),
+    along(b, u, 130, o + 2 * side - 3 * side),
+    along(b, u, 118, o + 6),
+    along(b, u, 70, o + 6),
+  ];
+  const pad: P[] = [along(b, u, 104, o - 5.5 * side), along(b, u, 126, o - 4 * side), along(b, u, 126, o - 1.5 * side), along(b, u, 104, o - 2 * side)];
+  return (
+    <g>
+      <Solid p={pts} d={[7, -4.5]} />
+      <path d={pathOf(pad)} fill="url(#accentGrad)" stroke={INK} strokeWidth={0.8} />
+      <path d={pathOf(pad)} fill="url(#tactile)" />
+    </g>
+  );
+}
+
+/** Gripper palm and guide rail, without the fingers. */
+export function GripperPalm() {
   const b = WRIST;
   const u = FORE_U;
   const n = perp(u);
-  const finger = (side: 1 | -1) => {
-    const o = 19 * side;
-    const pts: P[] = [
-      along(b, u, 70, o - 6),
-      along(b, u, 118, o - 6),
-      along(b, u, 130, o - 2 * side - 3 * side),
-      along(b, u, 130, o + 2 * side - 3 * side),
-      along(b, u, 118, o + 6),
-      along(b, u, 70, o + 6),
-    ];
-    const pad: P[] = [along(b, u, 104, o - 5.5 * side), along(b, u, 126, o - 4 * side), along(b, u, 126, o - 1.5 * side), along(b, u, 104, o - 2 * side)];
-    return (
-      <g key={side}>
-        <Solid p={pts} d={[7, -4.5]} />
-        <path d={pathOf(pad)} fill="url(#accentGrad)" stroke={INK} strokeWidth={0.8} />
-        <path d={pathOf(pad)} fill="url(#tactile)" />
-      </g>
-    );
-  };
   return (
     <g>
-      {finger(-1)}
       <Solid p={link(along(b, u, 34), along(b, u, 72), 62, 56, false, false)}>
         <Seam p={[along(b, u, 46, -28), along(b, u, 46, 28)]} color={INK_FAINT} />
         <path d={pathOf([along(b, u, 52, -14), along(b, u, 66, -14), along(b, u, 66, 14), along(b, u, 52, 14)])} fill="none" stroke={INK_SOFT} strokeWidth={0.9} />
@@ -226,9 +230,17 @@ function Gripper() {
         <Bolt p={along(b, u, 59, 8)} r={1.8} />
         <Slash p={[along(b, u, 36, 24), along(b, u, 70, 22), along(b, u, 70, 26), along(b, u, 36, 28)]} />
       </Solid>
-      {finger(1)}
-      {/* guide rail between the fingers */}
       <Seam p={[add(along(b, u, 74, -12), mul(n, 0)), along(b, u, 74, 12)]} w={1.2} color={INK} />
+    </g>
+  );
+}
+
+function Gripper() {
+  return (
+    <g>
+      <GripperFinger side={-1} />
+      <GripperPalm />
+      <GripperFinger side={1} />
     </g>
   );
 }
