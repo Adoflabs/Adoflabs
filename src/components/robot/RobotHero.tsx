@@ -131,22 +131,13 @@ export function RobotHero() {
 function Copy() {
   return (
     <div>
-      <motion.p
-        className="font-mono text-[11px] tracking-[0.12em] text-dim uppercase"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
-      >
-        <span className="mr-2 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-amber align-middle" />
-        Physical data engine for robotics
-      </motion.p>
       <motion.h1
-        className="mt-5 text-[clamp(30px,min(3.5vw,6.2vh),54px)] leading-[1.03] font-normal tracking-[-0.035em] text-balance text-fg"
+        className="text-[clamp(30px,min(3.5vw,6.2vh),54px)] leading-[1.03] font-normal tracking-[-0.035em] text-balance text-fg"
         initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ duration: 0.9, delay: 0.08, ease: EASE }}
       >
-        Physical experience, engineered into <span className="text-grad">learning signals.</span>
+        Reliable training data for <span className="text-grad">Physical AI</span>
       </motion.h1>
       <motion.p
         className="mt-5 max-w-[30rem] text-[16px] leading-relaxed text-dim"
@@ -154,8 +145,8 @@ function Copy() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
       >
-        We capture new real-world robot data and turn the data you already have into verified, model-ready
-        datasets for pre-training and post-training, including what happened, why, and how to recover.
+        We combine applied research with physical data production and engineering to deliver verified, multimodal
+        datasets, capturing not just actions, but their physical consequences.
       </motion.p>
       <motion.div
         className="mt-7 flex flex-wrap gap-2.5"
@@ -164,17 +155,17 @@ function Copy() {
         transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
       >
         <a
-          href="#solutions"
+          href="#work-with-us"
           className="group inline-flex items-center gap-2 rounded-full bg-fg px-5 py-3 text-[14px] font-medium text-ink transition-transform hover:-translate-y-px"
         >
-          I need new data
+          Book a demo
           <span className="transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
         </a>
         <a
           href="#solutions"
           className="group inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-[14px] text-fg transition-colors hover:border-white/30 hover:bg-white/[.04]"
         >
-          I have data to make model-ready
+          Explore our solutions
           <span className="transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
         </a>
       </motion.div>

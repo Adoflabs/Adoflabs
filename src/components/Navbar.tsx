@@ -43,11 +43,11 @@ function SolutionGroups({ onGo, className = "" }: { onGo: (id: string) => void; 
                 <a
                   href="#solutions"
                   onClick={(e) => { e.preventDefault(); onGo("solutions"); }}
-                  className="group/sol -mx-2 block rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none"
+                  className="group/sol -mx-2 block rounded-lg px-2 py-1.5 transition-colors duration-300 ease-out hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none"
                 >
                   <span className="flex items-center gap-1.5 text-[15px] font-medium text-fg">
                     {it.title}
-                    <span className="text-amber opacity-0 transition-opacity group-hover/sol:opacity-100" aria-hidden>→</span>
+                    <span className="text-amber opacity-0 transition-opacity duration-300 ease-out group-hover/sol:opacity-100" aria-hidden>→</span>
                   </span>
                   <span className="mt-0.5 block text-[13px] leading-snug text-dim">{it.text}</span>
                 </a>
@@ -70,22 +70,11 @@ export function Navbar() {
   const [detached, setDetached] = useState(false);
   const [hover, setHover] = useState(0);
   const menuBtn = useRef<HTMLButtonElement>(null);
-  const closeTimer = useRef<number | undefined>(undefined);
 
-  // The menu opens when the pointer rests on the menu button and closes shortly after it
-  // leaves the menu card. Click and keyboard still work for touch and keyboard users.
+  // The menu opens on hover (or click/keyboard) and stays open until explicitly closed
+  // via the close button, backdrop, or Escape.
   const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const cancelClose = () => window.clearTimeout(closeTimer.current);
-  const openMenu = () => {
-    cancelClose();
-    setOpen(true);
-  };
-  const scheduleClose = () => {
-    if (!canHover()) return;
-    cancelClose();
-    closeTimer.current = window.setTimeout(() => setOpen(false), 260);
-  };
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  const openMenu = () => setOpen(true);
 
   // Docked while the hero is pinned, floating afterwards.
   useEffect(() => {
@@ -165,12 +154,12 @@ export function Navbar() {
               onMouseEnter={() => canHover() && openMenu()}
               aria-expanded={open}
               aria-controls="site-menu"
-              className="group ml-12 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber"
+              className="group ml-20 sm:ml-28 grid h-10 w-10 place-items-center rounded-full transition-colors duration-300 ease-out hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber"
             >
               <span className="sr-only">Open menu</span>
               <span className="flex w-[18px] flex-col gap-[5px]" aria-hidden>
-                <span className="h-px w-full bg-fg transition-transform group-hover:translate-x-0.5" />
-                <span className="h-px w-full bg-fg transition-transform group-hover:-translate-x-0.5" />
+                <span className="h-px w-full bg-fg transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
+                <span className="h-px w-full bg-fg transition-transform duration-300 ease-out group-hover:-translate-x-0.5" />
               </span>
             </button>
           </nav>
@@ -185,7 +174,7 @@ export function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
             <button
               type="button"
@@ -198,13 +187,11 @@ export function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Site menu"
-              onMouseEnter={cancelClose}
-              onMouseLeave={scheduleClose}
               className="relative h-fit max-h-[calc(100svh-24px)] w-full max-w-[920px] overflow-auto rounded-[22px] border border-white/10 bg-[#0f1013] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]"
-              initial={{ y: -16, scale: 0.98, opacity: 0 }}
+              initial={{ y: -20, scale: 0.96, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
-              exit={{ y: -10, scale: 0.98, opacity: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
+              exit={{ y: -12, scale: 0.97, opacity: 0 }}
+              transition={{ duration: 0.65, ease: EASE }}
             >
               <div className="flex items-center justify-between px-7 pt-6">
                 <Logo />
@@ -228,7 +215,7 @@ export function Navbar() {
                       key={m.id}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.08 + i * 0.05, duration: 0.4, ease: EASE }}
+                      transition={{ delay: 0.1 + i * 0.06, duration: 0.5, ease: EASE }}
                     >
                       <a
                         href={`#${m.id}`}
@@ -239,14 +226,14 @@ export function Navbar() {
                       >
                         <span className="w-6 font-mono text-[11px] text-faint">0{i + 1}</span>
                         <span
-                          className={`text-[30px] leading-none tracking-[-0.025em] transition-colors ${
+                          className={`text-[30px] leading-none tracking-[-0.025em] transition-colors duration-300 ease-out ${
                             hover === i ? "text-fg" : "text-dim"
                           } group-focus-visible:text-fg`}
                         >
                           {m.label}
                         </span>
                         <span
-                          className={`ml-auto text-[18px] text-amber transition-all ${
+                          className={`ml-auto text-[18px] text-amber transition-all duration-300 ease-out ${
                             hover === i ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"
                           }`}
                           aria-hidden
@@ -271,7 +258,7 @@ export function Navbar() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.25 }}
+                        transition={{ duration: 0.4, ease: EASE }}
                       >
                         <SolutionGroups onGo={go} />
                       </motion.div>
@@ -282,7 +269,7 @@ export function Navbar() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.35, ease: EASE }}
                       >
                   <div className="grid-paper absolute inset-0 opacity-70" />
                   <MenuGlyph index={hover} />
@@ -293,7 +280,7 @@ export function Navbar() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.25 }}
+                        transition={{ duration: 0.4, ease: EASE }}
                       >
                         <p className="font-mono text-[10.5px] tracking-[0.08em] text-faint uppercase">
                           0{hover + 1} · {MENU[hover].label}
@@ -348,7 +335,7 @@ function MenuGlyph({ index }: { index: number }) {
               fill: on ? "rgba(249,161,27,.16)" : "rgba(255,255,255,.025)",
               stroke: on ? "rgba(249,161,27,.85)" : "rgba(255,255,255,.18)",
             }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.45, ease: EASE }}
             strokeWidth={0.8}
           />
         );
