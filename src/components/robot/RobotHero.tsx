@@ -15,7 +15,7 @@ import { LAYER_COPY } from "./parts";
 import { RobotDrawing, openAmount } from "./RobotDrawing";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const ROBOTS = [MANIPULATOR, HUMANOID];
+const ROBOTS = [HUMANOID, MANIPULATOR];
 const NUMBERS = ["01", "02", "03", "04", "05", "06"] as const;
 const SWAP_MS = 4500;
 

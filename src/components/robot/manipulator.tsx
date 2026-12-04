@@ -243,4 +243,4 @@ const parts: PartDef[] = [
   { key: "grip", n: "06", ...C["06"], explode: { x: -128, y: -8, r: -6 }, anchor: [250, 250], label: { x: 150, y: 196, align: "end" }, phoneLabel: { x: 130, y: -40, align: "start" }, z: 4, draw: Gripper },
 ];
 
-export const MANIPULATOR: Robot = { id: "manipulator", name: "Manipulator", drawingNo: "ADF-001", parts, floor: 584, viewBox: "-10 60 1010 580", phoneViewBox: "110 -230 760 1120", phoneK: 0.6 };
+export const MANIPULATOR: Robot = { id: "manipulator", name: "Manipulator", drawingNo: "ADF-002", parts, floor: 584, viewBox: "-10 60 1010 580", phoneViewBox: "110 -230 760 1120", phoneK: 0.6 };

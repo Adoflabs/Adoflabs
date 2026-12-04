@@ -404,7 +404,7 @@ const parts: PartDef[] = [
 export const HUMANOID: Robot = {
   id: "humanoid",
   name: "Humanoid",
-  drawingNo: "ADF-002",
+  drawingNo: "ADF-001",
   parts,
   floor: null,
   axis: AXIS,
