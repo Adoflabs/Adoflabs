@@ -3,9 +3,15 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { SECTIONS } from "@/lib/sections";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const MENU = [
+  { id: "solutions", label: "Solutions", text: "New physical-world data capture, and turning the data you already have into model-ready datasets." },
+  { id: "deliverables", label: "Data", text: "What you receive: modalities, annotations, formats and the evidence behind every label." },
+  { id: "engine", label: "Research", text: "The physical data engine: how we capture, verify and explain what happened in each episode." },
+  { id: "who-we-are", label: "Company", text: "Who we are, why we built Adoflabs, and how we work with robotics teams." },
+] as const;
 
 /**
  * Navbar modelled on a "docked tab": while the hero is on screen it hangs from the
@@ -15,9 +21,24 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [detached, setDetached] = useState(false);
-  const [current, setCurrent] = useState(SECTIONS[0]);
   const [hover, setHover] = useState(0);
   const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+
+  // The menu opens when the pointer rests on the menu button and closes shortly after it
+  // leaves the menu card. Click and keyboard still work for touch and keyboard users.
+  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const cancelClose = () => window.clearTimeout(closeTimer.current);
+  const openMenu = () => {
+    cancelClose();
+    setOpen(true);
+  };
+  const scheduleClose = () => {
+    if (!canHover()) return;
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => setOpen(false), 260);
+  };
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   // Docked while the hero is pinned, floating afterwards.
   useEffect(() => {
@@ -31,22 +52,6 @@ export function Navbar() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
-
-  // Current section label follows the scroll position.
-  useEffect(() => {
-    const els = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
-    const onScroll = () => {
-      const mid = window.innerHeight * 0.4;
-      let hit = SECTIONS[0];
-      for (const el of els) {
-        if (el.getBoundingClientRect().top <= mid) hit = SECTIONS.find((s) => s.id === el.id) ?? hit;
-      }
-      setCurrent(hit);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Menu: lock scroll, close on Escape, return focus to the button.
@@ -97,7 +102,7 @@ export function Navbar() {
           <nav
             aria-label="Main"
             className={[
-              "flex h-[58px] items-center gap-1 pl-5 pr-2 transition-[border-radius,background-color,box-shadow,border-color] duration-500",
+              "flex h-[58px] items-center gap-1 pl-6 pr-2 transition-[border-radius,background-color,box-shadow,border-color] duration-500",
               detached
                 ? "rounded-full border border-white/10 bg-[#0e0f12]/75 shadow-[0_10px_40px_-10px_rgba(0,0,0,.8)] backdrop-blur-xl"
                 : "rounded-b-[18px] border border-transparent bg-ink pt-3 h-[70px]",
@@ -106,28 +111,14 @@ export function Navbar() {
             <a href="#overview" onClick={(e) => { e.preventDefault(); go("overview"); }} aria-label="Adoflabs home">
               <Logo />
             </a>
-            <span className="mx-4 h-4 w-px bg-white/12" aria-hidden />
-            <span className="relative hidden h-5 w-[118px] overflow-hidden sm:block" aria-live="polite">
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={current.id}
-                  className="absolute inset-0 truncate font-mono text-[11.5px] leading-5 tracking-[0.04em] text-dim uppercase"
-                  initial={{ y: 14, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -14, opacity: 0 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                >
-                  <span className="text-faint">{current.n}</span> {current.label}
-                </motion.span>
-              </AnimatePresence>
-            </span>
             <button
               ref={menuBtn}
               type="button"
-              onClick={() => setOpen(true)}
+              onClick={openMenu}
+              onMouseEnter={() => canHover() && openMenu()}
               aria-expanded={open}
               aria-controls="site-menu"
-              className="group ml-2 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber"
+              className="group ml-6 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber"
             >
               <span className="sr-only">Open menu</span>
               <span className="flex w-[18px] flex-col gap-[5px]" aria-hidden>
@@ -160,6 +151,8 @@ export function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Site menu"
+              onMouseEnter={cancelClose}
+              onMouseLeave={scheduleClose}
               className="relative h-fit max-h-[calc(100svh-24px)] w-full max-w-[920px] overflow-auto rounded-[22px] border border-white/10 bg-[#0f1013] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]"
               initial={{ y: -16, scale: 0.98, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
@@ -182,31 +175,31 @@ export function Navbar() {
               </div>
 
               <div className="grid gap-8 px-7 pt-6 pb-7 md:grid-cols-[1fr_340px]">
-                <ol className="grid gap-x-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-                  {SECTIONS.map((s, i) => (
+                <ol>
+                  {MENU.map((m, i) => (
                     <motion.li
-                      key={s.id}
+                      key={m.id}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.08 + i * 0.03, duration: 0.4, ease: EASE }}
+                      transition={{ delay: 0.08 + i * 0.05, duration: 0.4, ease: EASE }}
                     >
                       <a
-                        href={`#${s.id}`}
-                        onClick={(e) => { e.preventDefault(); go(s.id); }}
+                        href={`#${m.id}`}
+                        onClick={(e) => { e.preventDefault(); go(m.id); }}
                         onMouseEnter={() => setHover(i)}
                         onFocus={() => setHover(i)}
-                        className="group flex items-baseline gap-3 border-b border-white/[.06] py-3 outline-none"
+                        className="group flex items-center gap-4 border-b border-white/[.06] py-4 outline-none"
                       >
-                        <span className="w-5 font-mono text-[11px] text-faint">{s.n}</span>
+                        <span className="w-6 font-mono text-[11px] text-faint">0{i + 1}</span>
                         <span
-                          className={`text-[19px] tracking-[-0.01em] transition-colors ${
+                          className={`text-[30px] leading-none tracking-[-0.025em] transition-colors ${
                             hover === i ? "text-fg" : "text-dim"
                           } group-focus-visible:text-fg`}
                         >
-                          {s.title}
+                          {m.label}
                         </span>
                         <span
-                          className={`ml-auto text-amber transition-all ${
+                          className={`ml-auto text-[18px] text-amber transition-all ${
                             hover === i ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"
                           }`}
                           aria-hidden
@@ -232,28 +225,22 @@ export function Navbar() {
                         transition={{ duration: 0.25 }}
                       >
                         <p className="font-mono text-[10.5px] tracking-[0.08em] text-faint uppercase">
-                          {SECTIONS[hover].n} · {SECTIONS[hover].label}
+                          0{hover + 1} · {MENU[hover].label}
                         </p>
-                        <p className="mt-1.5 text-[20px] leading-tight tracking-[-0.01em] text-fg">
-                          {SECTIONS[hover].question}
-                        </p>
+                        <p className="mt-1.5 text-[17px] leading-snug tracking-[-0.01em] text-fg">{MENU[hover].text}</p>
                       </motion.div>
                     </AnimatePresence>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[.07] px-7 py-5">
-                <p className="text-[13px] text-dim">Physical experience, engineered into learning signals.</p>
-                <p className="hidden font-mono text-[11px] tracking-[0.06em] text-faint uppercase md:block">
-                  Pre-training · Post-training
-                </p>
+              <div className="flex items-center justify-end border-t border-white/[.07] px-7 py-5">
                 <a
                   href="#work-with-us"
                   onClick={(e) => { e.preventDefault(); go("work-with-us"); }}
                   className="bg-grad rounded-full px-5 py-2.5 text-[13px] font-medium text-black transition-transform hover:-translate-y-px"
                 >
-                  Talk to us
+                  Join us
                 </a>
               </div>
             </motion.div>
@@ -272,7 +259,7 @@ function MenuGlyph({ index }: { index: number }) {
     return `M0 ${y} L${w * C} ${y + w / 2} L0 ${y + w} L${-w * C} ${y + w / 2}Z`;
   };
   const layers = 5;
-  const lit = Math.min(layers - 1, Math.floor((index / (SECTIONS.length - 1)) * (layers - 1) + 0.0001));
+  const lit = Math.min(layers - 1, Math.floor((index / (MENU.length - 1)) * (layers - 1) + 0.0001));
   return (
     <svg viewBox="-90 -40 180 180" className="absolute top-6 left-1/2 h-[170px] -translate-x-1/2" aria-hidden>
       {Array.from({ length: layers }).map((_, i) => {
