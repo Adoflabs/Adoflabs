@@ -81,11 +81,11 @@ export function RobotHero() {
             <div className="grid-sheet pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_65%_50%,#000_35%,transparent_85%)]" />
             <CropMarks />
 
-            <div className="relative mx-auto grid h-full max-w-[1440px] gap-4 px-4 pt-[84px] pb-4 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-6 lg:px-12 lg:pt-20 lg:pb-8">
+            <div className="relative mx-auto grid h-full max-w-[1440px] gap-4 px-4 pt-[84px] pb-4 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-6 lg:px-12 lg:pt-20 lg:pb-8">
               {/* ---------- left: copy + parts list ---------- */}
-              <div className="hidden flex-col justify-center lg:flex">
+              <div className="hidden min-h-0 flex-col justify-center overflow-hidden lg:flex">
                 <Copy />
-                <PartsList opened={opened} className="mt-10" />
+                <PartsList opened={opened} className="mt-10 [@media(max-height:860px)]:hidden" />
               </div>
 
               {/* ---------- right: drawing sheet ---------- */}
@@ -112,7 +112,7 @@ export function RobotHero() {
                   </AnimatePresence>
                 </div>
 
-                <TitleBlock robot={robot.name} drawingNo={robot.drawingNo} sheet={robotIdx + 1} className="absolute right-0 bottom-0 hidden lg:block" />
+                <TitleBlock robot={robot.name} drawingNo={robot.drawingNo} sheet={robotIdx + 1} className="absolute right-0 bottom-0 hidden lg:block [@media(max-height:820px)]:!hidden" />
               </div>
             </div>
           </div>
@@ -138,7 +138,7 @@ function Copy() {
         Physical data engine for robotics
       </motion.p>
       <motion.h1
-        className="mt-5 text-[clamp(34px,3.5vw,54px)] leading-[1.03] font-normal tracking-[-0.035em] text-balance text-fg"
+        className="mt-5 text-[clamp(30px,min(3.5vw,6.2vh),54px)] leading-[1.03] font-normal tracking-[-0.035em] text-balance text-fg"
         initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ duration: 0.9, delay: 0.08, ease: EASE }}
