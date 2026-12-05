@@ -3,6 +3,7 @@ import { RobotHero } from "@/components/robot/RobotHero";
 import { ThesisSection } from "@/components/thesis/ThesisSection";
 import { DataProblemSection } from "@/components/dataproblem/DataProblemSection";
 import { SolutionsSection } from "@/components/solutions/SolutionsSection";
+import { RepresentationsSection } from "@/components/representations/RepresentationsSection";
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
         <ThesisSection />
         <DataProblemSection />
         <SolutionsSection />
+        <RepresentationsSection />
       </main>
     </>
   );

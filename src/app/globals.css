@@ -76,3 +76,10 @@ body {
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
   background-position: -1px -1px;
 }
+
+/* data representations: one row drifting right to left (two copies, so -50% loops seamlessly) */
+@keyframes rep-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
