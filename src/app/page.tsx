@@ -6,6 +6,7 @@ import { SolutionsSection } from "@/components/solutions/SolutionsSection";
 import { RepresentationsSection } from "@/components/representations/RepresentationsSection";
 import { PhysicalAiSection } from "@/components/physicalai/PhysicalAiSection";
 import { PipelineSection } from "@/components/pipeline/PipelineSection";
+import { TrustSection } from "@/components/trust/TrustSection";
 
 export default function Home() {
   return (
@@ -19,6 +20,7 @@ export default function Home() {
         <RepresentationsSection />
         <PhysicalAiSection />
         <PipelineSection />
+        <TrustSection />
       </main>
     </>
   );

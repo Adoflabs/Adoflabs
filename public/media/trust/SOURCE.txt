@@ -1,0 +1,4 @@
+Clips, frames and joint traces from episodes of the public ALOHA "static cups open" dataset
+(https://huggingface.co/datasets/lerobot/aloha_static_cups_open, MIT licence;
+Zhao et al. 2023, https://arxiv.org/abs/2304.13705). Episode 3, cam_high and cam_left_wrist,
+re-encoded at 25 fps; thumbnails are one frame from episodes 0, 7, 12, 19, 26, 33, 40 and 47.

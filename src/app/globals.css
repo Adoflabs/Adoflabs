@@ -132,3 +132,33 @@ body {
 @keyframes pipe-dash {
   to { stroke-dashoffset: -20; }
 }
+
+/* ---------- quality & trust ---------- */
+.trust-scan {
+  animation: trust-scan 3.2s linear infinite;
+}
+@keyframes trust-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(700%); }
+}
+.trust-sweep {
+  animation: trust-sweep 1.6s ease-in-out infinite;
+}
+@keyframes trust-sweep {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(320%); }
+}
+.trust-flow {
+  animation: trust-flow 1.4s linear infinite;
+}
+@keyframes trust-flow {
+  to { stroke-dashoffset: -18; }
+}
+.trust-tick {
+  stroke-dasharray: 12;
+  animation: trust-tick 3s ease-in-out infinite;
+}
+@keyframes trust-tick {
+  0%, 15% { stroke-dashoffset: 12; }
+  45%, 100% { stroke-dashoffset: 0; }
+}
