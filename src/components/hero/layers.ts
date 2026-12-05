@@ -1,9 +1,9 @@
 /** The five layers of the Physical Data Engine, bottom to top. */
-export type Layer = {
+export interface Layer {
   n: string;
   name: string;
   line: string;
-};
+}
 
 export const LAYERS: Layer[] = [
   {
@@ -41,4 +41,6 @@ export const TIMELINE = {
   explode: [0.8, 0.93] as const, // stack spreads + output beam
 };
 
-export const plateStart = (i: number) => TIMELINE.first + i * TIMELINE.step;
+export function plateStart(i: number): number {
+  return TIMELINE.first + i * TIMELINE.step;
+}

@@ -20,7 +20,9 @@ const NUMBERS = ["01", "02", "03", "04", "05", "06"] as const;
 const SWAP_MS = 4500;
 
 /** How many parts are open (they open 06 → 01). */
-const countOpen = (p: number) => NUMBERS.filter((n) => openAmount(n, p) >= 0.65).length;
+function countOpen(p: number): number {
+  return NUMBERS.filter((n) => openAmount(n, p) >= 0.65).length;
+}
 
 /** Phones and portrait tablets get the portrait sheet; landscape screens the wide one. */
 const PHONE = "(max-width: 639px), (max-width: 1023px) and (max-aspect-ratio: 1/1)";

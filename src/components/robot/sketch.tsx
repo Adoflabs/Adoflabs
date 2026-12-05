@@ -31,20 +31,39 @@ export const DARK_INK = "#17181b";
 export const DEPTH: P = [15, -10];
 
 /* ---------- vector helpers ---------- */
-export const add = (a: P, b: P): P => [a[0] + b[0], a[1] + b[1]];
-export const sub = (a: P, b: P): P => [a[0] - b[0], a[1] - b[1]];
-export const mul = (a: P, k: number): P => [a[0] * k, a[1] * k];
-export const len = (a: P) => Math.hypot(a[0], a[1]);
-export const norm = (a: P): P => mul(a, 1 / (len(a) || 1));
+export function add(a: P, b: P): P {
+  return [a[0] + b[0], a[1] + b[1]];
+}
+
+export function sub(a: P, b: P): P {
+  return [a[0] - b[0], a[1] - b[1]];
+}
+
+export function mul(a: P, k: number): P {
+  return [a[0] * k, a[1] * k];
+}
+
+export function len(a: P): number {
+  return Math.hypot(a[0], a[1]);
+}
+
+export function norm(a: P): P {
+  return mul(a, 1 / (len(a) || 1));
+}
+
 /** Perpendicular pointing to the left of the direction of travel (screen coords). */
-export const perp = (a: P): P => [a[1], -a[0]];
-export const rot = (a: P, deg: number): P => {
+export function perp(a: P): P {
+  return [a[1], -a[0]];
+}
+
+export function rot(a: P, deg: number): P {
   const r = (deg * Math.PI) / 180;
   return [a[0] * Math.cos(r) - a[1] * Math.sin(r), a[0] * Math.sin(r) + a[1] * Math.cos(r)];
-};
+}
 
-export const pathOf = (p: P[], close = true) =>
-  "M" + p.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" L") + (close ? " Z" : "");
+export function pathOf(p: P[], close = true): string {
+  return "M" + p.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" L") + (close ? " Z" : "");
+}
 
 export function arc(c: P, r: number, a0: number, a1: number, steps = 10): P[] {
   const out: P[] = [];

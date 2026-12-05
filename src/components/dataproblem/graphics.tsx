@@ -8,14 +8,17 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
-const INK = "#e9e6dd";
-const FAINT = "rgba(233,230,221,.22)";
-const DIM = "rgba(233,230,221,.5)";
-const SUN = "#ffd43b";
-const EMBER = "#ee5524";
+const INK = "#181715";
+const FAINT = "rgba(24,23,21,.16)";
+const DIM = "rgba(24,23,21,.52)";
+const SUN = "#b4690e";
+const EMBER = "#d94814";
+const CARD_BG = "#e6dfd2";
 const MONO = { fontFamily: "var(--font-geist-mono), ui-monospace, monospace", letterSpacing: ".06em" } as const;
 
-type G = { play: boolean };
+interface G {
+  play: boolean;
+}
 
 /** Keyframed loop: values at times (0–1) over duration seconds, repeating. */
 function loop(play: boolean, duration: number, times: number[], values: Record<string, (number | string)[]>, still: Record<string, number | string>) {
@@ -29,7 +32,7 @@ function loop(play: boolean, duration: number, times: number[], values: Record<s
 
 function Frame({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <svg viewBox="0 0 400 220" className="h-auto w-full" role="img" aria-label={label}>
+    <svg viewBox="0 0 400 220" className="mx-auto block h-auto max-h-[190px] w-full" role="img" aria-label={label}>
       {children}
     </svg>
   );
@@ -247,7 +250,7 @@ export function EmbodimentGraphic({ play }: G) {
   return (
     <Frame label="A five-fingered human hand mapped to a two-finger robot gripper. Two fingers map; three have no counterpart.">
       {/* human hand */}
-      <path d="M100 104 L156 110 L150 168 L108 172 Z" fill="rgba(233,230,221,.04)" stroke={INK} strokeWidth={1.2} strokeLinejoin="round" />
+      <path d="M100 104 L156 110 L150 168 L108 172 Z" fill="rgba(24,23,21,.04)" stroke={INK} strokeWidth={1.2} strokeLinejoin="round" />
       <path d="M112 172 L115 196 M146 168 L144 196" stroke={DIM} strokeWidth={1} />
       {HUMAN_TIPS.map((t, i) => {
         const f = finger(bases[i], t);
@@ -255,7 +258,7 @@ export function EmbodimentGraphic({ play }: G) {
           <g key={t.name}>
             <path d={f.path} fill="none" stroke={INK} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
             {f.joints.map((j, k) => (
-              <circle key={k} cx={j[0]} cy={j[1]} r={2.1} fill="#07080a" stroke={INK} strokeWidth={0.9} />
+              <circle key={k} cx={j[0]} cy={j[1]} r={2.1} fill={CARD_BG} stroke={INK} strokeWidth={0.9} />
             ))}
           </g>
         );
@@ -263,7 +266,7 @@ export function EmbodimentGraphic({ play }: G) {
       <Txt x={128} y={24} anchor="middle">HUMAN HAND · ~27 DOF</Txt>
 
       {/* robot gripper */}
-      <rect x={334} y={100} width={36} height={38} rx={3} fill="rgba(233,230,221,.04)" stroke={INK} strokeWidth={1.2} />
+      <rect x={334} y={100} width={36} height={38} rx={3} fill="rgba(24,23,21,.04)" stroke={INK} strokeWidth={1.2} />
       <rect x={370} y={112} width={20} height={14} fill="none" stroke={DIM} />
       <path d="M334 106 L300 98 L296 88 M334 132 L300 140 L296 150" fill="none" stroke={INK} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
       {ROBOT.map((r, i) => (
@@ -337,7 +340,7 @@ export function RecoveryGraphic({ play }: G) {
         <g key={b.label}>
           <motion.path d={b.d} fill="none" stroke={EMBER} strokeWidth={1.1} strokeDasharray="4 3" {...loop(play, P, [0, b.at, b.at + 0.08, 0.92, 0.98, 1], { pathLength: [0, 0, 1, 1, 1, 0], opacity: [1, 1, 1, 1, 0, 0] }, { pathLength: 1, opacity: 1 })} />
           <motion.g {...loop(play, P, [0, b.at + 0.08, b.at + 0.11, 0.92, 0.98, 1], { opacity: [0, 0, 1, 1, 0, 0] }, { opacity: 1 })}>
-            <circle cx={b.end[0]} cy={b.end[1]} r={4} fill="#07080a" stroke={EMBER} strokeWidth={1.2} />
+            <circle cx={b.end[0]} cy={b.end[1]} r={4} fill={CARD_BG} stroke={EMBER} strokeWidth={1.2} />
             <Txt x={b.end[0] + (b.left ? -8 : 8)} y={b.end[1] + 3.5} fill={EMBER} anchor={b.left ? "end" : "start"}>
               ✕ {b.label}
             </Txt>

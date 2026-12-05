@@ -23,10 +23,19 @@ const AMBER = "#F9A11B";
 const EMBER = "#EE5524";
 const SUN = "#FFD43B";
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+function clamp01(v: number): number {
+  return Math.min(1, Math.max(0, v));
+}
 
-type Props = { progress: MotionValue<number>; className?: string; compact?: boolean };
+function easeOut(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+interface Props {
+  progress: MotionValue<number>;
+  className?: string;
+  compact?: boolean;
+}
 const CompactCtx = createContext(false);
 
 export function EngineStack({ progress, className, compact = false }: Props) {
@@ -219,7 +228,7 @@ function Entry({
 const SceneCtx = createContext<MotionValue<number> | null>(null);
 
 /** A path that draws itself as the plate's scene progresses. */
-type DrawProps = {
+interface DrawProps {
   d: string;
   delay?: number;
   stroke?: string;
@@ -227,7 +236,7 @@ type DrawProps = {
   strokeLinecap?: "round" | "butt" | "square";
   strokeLinejoin?: "round" | "miter" | "bevel";
   strokeDasharray?: string;
-};
+}
 function Draw({ d, delay = 0, ...stroke }: DrawProps) {
   const scene = useContext(SceneCtx)!;
   const len = useTransform(scene, (v) => clamp01((v - delay) / (1 - delay)));

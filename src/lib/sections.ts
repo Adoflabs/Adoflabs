@@ -1,11 +1,11 @@
 /** The nine sections of the landing page, in the order a visitor's questions arrive. */
-export type Section = {
+export interface Section {
   id: string;
   n: string;
   label: string;   // short label shown in the navbar
   title: string;   // menu title
   question: string; // the visitor question this section answers
-};
+}
 
 export const SECTIONS: Section[] = [
   { id: "overview", n: "01", label: "Overview", title: "Overview", question: "Why should I care?" },

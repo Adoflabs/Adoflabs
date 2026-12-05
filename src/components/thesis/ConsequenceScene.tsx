@@ -76,7 +76,7 @@ const FLOOR = 584;
 const HIGH = 300; // wrist height for transfers
 const HOME: P = [300, 290];
 
-type Obj = {
+export interface Obj {
   key: string;
   w: number;
   h: number;
@@ -89,7 +89,7 @@ type Obj = {
   /** The outcome the model predicts for the action it avoids, and where its label sits. */
   alt: { text: [string, string]; p: number; x: number; y: number; r: number; tag: P };
   observed: string;
-};
+}
 
 const OBJS: Obj[] = [
   {
@@ -151,17 +151,45 @@ const K = {
 } as const;
 
 export type Phase = "predict" | "act" | "observe" | "update";
-export type Readout = { phase: Phase; index: number; obj: Obj; episodes: number };
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const ease = (v: number) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
-const span = (t: number, [a, b]: readonly [number, number]) => clamp01((t - a) / (b - a));
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const mixP = (a: P, b: P, k: number): P => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
+export interface Readout {
+  phase: Phase;
+  index: number;
+  obj: Obj;
+  episodes: number;
+}
 
-const restY = (o: Obj) => TABLE.top - o.grip; // grasp point while on the table
-const releaseY = (o: Obj) => TRAY.rim - 12 - o.grip; // grasp point at release (base just above the rim)
-const above = (x: number): P => [x, HIGH];
+function clamp01(v: number): number {
+  return Math.min(1, Math.max(0, v));
+}
+
+function ease(v: number): number {
+  return v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
+}
+
+function span(t: number, [a, b]: readonly [number, number]): number {
+  return clamp01((t - a) / (b - a));
+}
+
+function mix(a: number, b: number, k: number): number {
+  return a + (b - a) * k;
+}
+
+function mixP(a: P, b: P, k: number): P {
+  return [mix(a[0], b[0], k), mix(a[1], b[1], k)];
+}
+
+function restY(o: Obj): number {
+  return TABLE.top - o.grip; // grasp point while on the table
+}
+
+function releaseY(o: Obj): number {
+  return TRAY.rim - 12 - o.grip; // grasp point at release (base just above the rim)
+}
+
+function above(x: number): P {
+  return [x, HIGH];
+}
 
 /** Everything about the scene at time t (seconds into the loop). */
 function frame(t: number) {

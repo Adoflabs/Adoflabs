@@ -17,12 +17,14 @@ const POINTS = [
   "Adoflabs is an applied research and engineering company building towards that capability, starting with the data and learning signals that train Physical AI models.",
 ];
 
-const reveal = (delay = 0) => ({
-  initial: { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "0px 0px -12% 0px" },
-  transition: { duration: 0.8, delay, ease: EASE },
-});
+function reveal(delay = 0) {
+  return {
+    initial: { opacity: 0, y: 18 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "0px 0px -12% 0px" },
+    transition: { duration: 0.8, delay, ease: EASE },
+  };
+}
 
 export function ThesisSection() {
   const [r, setR] = useState<Readout>({ phase: "predict", index: 0, obj: OBJS[0], episodes: 1283 });
@@ -32,7 +34,7 @@ export function ThesisSection() {
     <section id="who-we-are" aria-labelledby="thesis-title" className="relative bg-ink">
       <div className="mx-auto grid max-w-[1440px] items-center gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-20 lg:px-12 lg:py-36">
         {/* ---------- figure ---------- */}
-        <motion.figure {...reveal(0)} className="order-2 lg:order-1">
+        <motion.figure {...reveal(0)}>
           <div className="flex items-baseline justify-between gap-4 font-mono text-[10.5px] tracking-[0.14em] uppercase">
             <span className="text-ember">Fig 02 — ADF-002 / Consequence model</span>
             <span className="hidden text-faint sm:inline">Pick / place cycle</span>
@@ -73,7 +75,7 @@ export function ThesisSection() {
         </motion.figure>
 
         {/* ---------- copy ---------- */}
-        <div className="order-1 lg:order-2">
+        <div>
           <motion.p {...reveal(0.05)} className="font-mono text-[11px] tracking-[0.14em] text-amber uppercase">
             Our thesis
           </motion.p>

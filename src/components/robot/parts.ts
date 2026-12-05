@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { P } from "./sketch";
 
 /** One separable part of a robot drawing, and the data label it opens up to. */
-export type PartDef = {
+export interface PartDef {
   key: string;
   n: string; // 01–06, bottom of the robot to the tip
   title: string;
@@ -26,11 +26,15 @@ export type PartDef = {
   draw: () => ReactNode;
   /** Optional layer drawn on top of every part, moving with this part. */
   over?: () => ReactNode;
-};
+}
 
-export type Label = { x: number; y: number; align: "start" | "end" | "middle" };
+export interface Label {
+  x: number;
+  y: number;
+  align: "start" | "end" | "middle";
+}
 
-export type Robot = {
+export interface Robot {
   id: "manipulator" | "humanoid";
   name: string;
   drawingNo: string;
@@ -46,7 +50,7 @@ export type Robot = {
   axis?: number;
   /** Static structure drawn behind every part (it never moves). */
   frame?: () => ReactNode;
-};
+}
 
 /** The six data layers, shared by both robots so the story stays the same when you switch. */
 export const LAYER_COPY = {
@@ -61,5 +65,10 @@ export const LAYER_COPY = {
 /** Scroll timeline, as fractions of the pinned hero's scroll distance. */
 export const OPEN = { start: 0.07, step: 0.115, dur: 0.11 };
 /** Parts open from the tip (06) down to the base (01). */
-export const openIndex = (n: string) => 6 - Number(n);
-export const partStart = (n: string) => OPEN.start + openIndex(n) * OPEN.step;
+export function openIndex(n: string): number {
+  return 6 - Number(n);
+}
+
+export function partStart(n: string): number {
+  return OPEN.start + openIndex(n) * OPEN.step;
+}

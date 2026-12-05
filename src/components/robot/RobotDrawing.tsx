@@ -5,11 +5,18 @@ import type { ReactNode } from "react";
 import { OPEN, partStart, type PartDef, type Robot } from "./parts";
 import { ACCENT, INK, INK_FAINT, SketchDefs } from "./sketch";
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function clamp01(v: number): number {
+  return Math.min(1, Math.max(0, v));
+}
+
+function ease(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 /** How far a part has opened (0–1) at scroll progress p. */
-export const openAmount = (n: string, p: number) => ease(clamp01((p - partStart(n)) / OPEN.dur));
+export function openAmount(n: string, p: number): number {
+  return ease(clamp01((p - partStart(n)) / OPEN.dur));
+}
 
 /**
  * The exploded-view drawing. "wide" is the landscape sheet (desktop and tablet) with labels
