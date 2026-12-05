@@ -80,20 +80,20 @@ export function ThesisSection() {
           <motion.h2
             {...reveal(0.1)}
             id="thesis-title"
-            className="mt-5 text-[clamp(38px,4.3vw,66px)] leading-[1.02] font-normal tracking-[-0.035em] text-balance text-fg"
+            className="mt-4 text-[clamp(30px,min(3.5vw,6.2vh),54px)] leading-[1.03] font-normal tracking-[-0.035em] text-balance text-fg"
           >
             Teaching machines how the physical world works.
           </motion.h2>
 
-          <ol className="mt-12 border-t border-white/[.09]">
+          <ol className="mt-8 border-t border-white/[.09]">
             {POINTS.map((text, i) => (
               <motion.li
                 key={i}
                 {...reveal(0.18 + i * 0.08)}
-                className="grid grid-cols-[64px_1fr] gap-4 border-b border-white/[.09] py-7 sm:grid-cols-[88px_1fr]"
+                className="grid grid-cols-[64px_1fr] gap-4 border-b border-white/[.09] py-5 sm:grid-cols-[88px_1fr]"
               >
                 <span className="pt-1 font-mono text-[12px] tracking-[0.1em] text-ember">( 0{i + 1} )</span>
-                <p className="text-[clamp(17px,1.35vw,20px)] leading-[1.55] text-fg/90">{text}</p>
+                <p className="text-[16px] leading-relaxed text-dim">{text}</p>
               </motion.li>
             ))}
           </ol>
