@@ -101,13 +101,13 @@ body {
 }
 /* live stages: the gradient drifts through them while they breathe */
 .pipe-hot {
-  background: linear-gradient(100deg, #ffd43b, #f9a11b, #ee5524, #f9a11b, #ffd43b);
+  background: linear-gradient(100deg, #f7c04a, #f2a33a, #ec7f2e, #f2a33a, #f7c04a);
   background-size: 300% 100%;
   animation: pipe-glow 3.2s ease-in-out infinite, pipe-shift 6s linear infinite;
 }
 @keyframes pipe-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(249 161 27 / 0), 0 0 14px -6px rgb(238 85 36 / 0.4); transform: scale(1); }
-  50% { box-shadow: 0 0 0 5px rgb(249 161 27 / 0.1), 0 0 30px -4px rgb(238 85 36 / 0.65); transform: scale(1.035); }
+  0%, 100% { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 0 0 0 rgb(249 161 27 / 0); }
+  50% { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 0 22px -6px rgb(238 85 36 / 0.55); }
 }
 @keyframes pipe-shift {
   to { background-position: 300% 0; }
