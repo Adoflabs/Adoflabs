@@ -68,12 +68,12 @@ export function DataProblemSection() {
             <motion.h2
               {...reveal(0.06)}
               id="data-problem-title"
-              className="mt-5 text-[clamp(36px,4.2vw,64px)] leading-[1.03] font-normal tracking-[-0.035em] text-balance text-fg"
+              className="mt-4 text-[clamp(30px,min(3.5vw,6.2vh),54px)] leading-[1.03] font-normal tracking-[-0.035em] text-balance text-fg"
             >
               Physical AI has a data problem. <span className="text-dim">And it goes beyond scale.</span>
             </motion.h2>
           </div>
-          <motion.p {...reveal(0.12)} className="max-w-[34rem] text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-dim">
+          <motion.p {...reveal(0.12)} className="max-w-[34rem] text-[16px] leading-relaxed text-dim">
             Physical intelligence must generalize across environments, objects, embodiments and unpredictable
             interactions. The challenge is not simply collecting more data, but ensuring that the experience contains the
             information necessary for learning.
