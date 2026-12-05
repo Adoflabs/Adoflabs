@@ -83,3 +83,52 @@ body {
     transform: translateX(-50%);
   }
 }
+
+/* ---------- physical data engine: colour flowing through the pipeline ---------- */
+.pipe-flow-x {
+  animation: pipe-flow-x 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.pipe-flow-y {
+  animation: pipe-flow-y 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes pipe-flow-x {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+@keyframes pipe-flow-y {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(200%); }
+}
+/* live stages: the gradient drifts through them while they breathe */
+.pipe-hot {
+  background: linear-gradient(100deg, #ffd43b, #f9a11b, #ee5524, #f9a11b, #ffd43b);
+  background-size: 300% 100%;
+  animation: pipe-glow 3.2s ease-in-out infinite, pipe-shift 6s linear infinite;
+}
+@keyframes pipe-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(249 161 27 / 0), 0 0 14px -6px rgb(238 85 36 / 0.4); transform: scale(1); }
+  50% { box-shadow: 0 0 0 5px rgb(249 161 27 / 0.1), 0 0 30px -4px rgb(238 85 36 / 0.65); transform: scale(1.035); }
+}
+@keyframes pipe-shift {
+  to { background-position: 300% 0; }
+}
+.pipe-halo {
+  animation: pipe-halo 3.6s ease-in-out infinite;
+}
+@keyframes pipe-halo {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+.pipe-chip {
+  animation: pipe-chip 2s ease-in-out infinite;
+}
+@keyframes pipe-chip {
+  0%, 100% { border-color: rgb(255 255 255 / 0.1); }
+  50% { border-color: rgb(249 161 27 / 0.55); }
+}
+.pipe-dash {
+  animation: pipe-dash 1.2s linear infinite;
+}
+@keyframes pipe-dash {
+  to { stroke-dashoffset: -20; }
+}

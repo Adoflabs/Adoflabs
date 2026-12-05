@@ -5,6 +5,7 @@ import { DataProblemSection } from "@/components/dataproblem/DataProblemSection"
 import { SolutionsSection } from "@/components/solutions/SolutionsSection";
 import { RepresentationsSection } from "@/components/representations/RepresentationsSection";
 import { PhysicalAiSection } from "@/components/physicalai/PhysicalAiSection";
+import { PipelineSection } from "@/components/pipeline/PipelineSection";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
         <SolutionsSection />
         <RepresentationsSection />
         <PhysicalAiSection />
+        <PipelineSection />
       </main>
     </>
   );
