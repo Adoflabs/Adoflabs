@@ -297,8 +297,7 @@ export function Navbar() {
 
               <div className="flex items-center justify-end border-t border-white/[.07] px-7 py-5">
                 <a
-                  href="#work-with-us"
-                  onClick={(e) => { e.preventDefault(); go("work-with-us"); }}
+                  href="/contact"
                   className="rounded-lg bg-ember px-5 py-2.5 text-[12px] font-semibold tracking-[0.06em] text-white uppercase transition-all duration-300 ease-out hover:-translate-y-px hover:bg-[#d94814]"
                 >
                   TALK TO US

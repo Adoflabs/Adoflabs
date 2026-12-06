@@ -162,3 +162,11 @@ body {
   0%, 15% { stroke-dashoffset: 12; }
   45%, 100% { stroke-dashoffset: 0; }
 }
+
+/* ---------- contact: brief signal lanes ---------- */
+.brief-wave {
+  animation: brief-wave 1.6s linear infinite;
+}
+@keyframes brief-wave {
+  to { transform: translateX(-24px); }
+}
