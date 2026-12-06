@@ -6,229 +6,75 @@ import { Logo } from "@/components/Logo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-type Item = { title: string; text: string; href: string; icon: keyof typeof ICONS };
-type Group = { heading: string; items: Item[] };
-type Menu = { id: string; label: string; groups: Group[] };
+const MENU = [
+  { id: "solutions", label: "Solutions", text: "New physical-world data capture, and turning the data you already have into model-ready datasets." },
+  { id: "deliverables", label: "Data", text: "What you receive: modalities, annotations, formats and the evidence behind every label." },
+  { id: "engine", label: "Research", text: "The physical data engine: how we capture, verify and explain what happened in each episode." },
+  { id: "who-we-are", label: "Company", text: "Who we are, why we built Adoflabs, and how we work with robotics teams." },
+] as const;
 
-/* Line icons, 16 × 16. */
-const ICONS = {
-  capture: "M2.5 5h2l1.2-1.8h4.6L11.5 5h2v7.5h-11Z M8 10.6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
-  engineer: "M3 4.5h10M3 8h10M3 11.5h10 M5.5 3v3M10.5 6.5v3M7 10v3",
-  pretrain: "M8 2.5 13.5 5.5 8 8.5 2.5 5.5Z M2.5 8.5 8 11.5l5.5-3 M2.5 11 8 14l5.5-3",
-  posttrain: "M3 12.5 6.5 9l2.5 2.5 4-5 M10 6.5h3v3",
-  robot: "M5 5.5h6v5H5Z M8 3v2.5 M6.5 13l.5-2.5M9.5 13 9 10.5 M3 8h2M11 8h2",
-  world: "M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Z M2.5 8h11 M8 2.5c-2 2.8-2 8.2 0 11M8 2.5c2 2.8 2 8.2 0 11",
-  foundation: "M2.5 13h11 M4 13V8M8 13V5M12 13V3",
-  improve: "M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3 M8 9.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z",
-  layers: "M2.5 4.5h11v2h-11Z M2.5 8h11v2h-11Z M2.5 11.5h11v2h-11Z",
-  file: "M4 2.5h5l3 3v8H4Z M9 2.5v3h3 M6 9h4M6 11h4",
-  problem: "M8 2.5 14 13H2Z M8 6.5v3M8 11.2v.3",
-  loop: "M12.5 6A5 5 0 0 0 3.6 5.2 M3.5 10a5 5 0 0 0 8.9.8 M12.5 3v3h-3 M3.5 13v-3h3",
-  verify: "M8 2.5 13 4.5v3.8c0 2.7-2 4.6-5 5.2-3-.6-5-2.5-5-5.2V4.5Z M5.8 8.2l1.6 1.6 3-3",
-  trace: "M3.5 4a1.5 1.5 0 1 0 0-.01 M12.5 8a1.5 1.5 0 1 0 0-.01 M3.5 12a1.5 1.5 0 1 0 0-.01 M5 4h2.5L11 8M5 12h2.5L11 8",
-  lock: "M4 7.5h8v6H4Z M5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2",
-  thesis: "M3 3.5h4.5a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 0-1.5-1.5H3Z M13 3.5H9.5" ,
-  faq: "M8 13.5a5.5 5.5 0 1 0-4.8-2.8L2.5 13.5l2.8-.7A5.5 5.5 0 0 0 8 13.5Z M6.6 6.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.6.5-.6.9v.4M8 10.8v.2",
-  mail: "M2.5 4h11v8h-11Z M2.5 4.5 8 8.5l5.5-4",
-} as const;
-
-const MENUS: Menu[] = [
+/** Solutions, grouped two ways: by what the customer needs, and by what the model is for. */
+const SOLUTIONS = [
   {
-    id: "solutions",
-    label: "Solutions",
-    groups: [
-      {
-        heading: "By requirement",
-        items: [
-          { title: "Data production", text: "Capture new physical-world data", href: "#solutions", icon: "capture" },
-          { title: "Data engineering", text: "Make the data you have training-ready", href: "#solutions", icon: "engineer" },
-        ],
-      },
-      {
-        heading: "By training objective",
-        items: [
-          { title: "Pre-training", text: "Broad physical understanding", href: "#solutions", icon: "pretrain" },
-          { title: "Post-training", text: "Specific skills and edge cases", href: "#solutions", icon: "posttrain" },
-        ],
-      },
-      {
-        heading: "By use case",
-        items: [
-          { title: "Robotics & humanoids", text: "Data for robotic learning", href: "#physical-ai", icon: "robot" },
-          { title: "World models", text: "Physical dynamics and consequences", href: "#physical-ai", icon: "world" },
-          { title: "Foundation models", text: "Diverse physical experience", href: "#physical-ai", icon: "foundation" },
-          { title: "Model improvement", text: "Recovery and failure cases", href: "#physical-ai", icon: "improve" },
-        ],
-      },
+    group: "By requirement",
+    items: [
+      { title: "Data Production", text: "Acquire new physical experience." },
+      { title: "Data Engineering", text: "Transform existing physical data." },
     ],
   },
   {
-    id: "data",
-    label: "Data",
-    groups: [
-      {
-        heading: "What you receive",
-        items: [
-          { title: "Data representations", text: "12 signals, from video to recovery", href: "#deliverables", icon: "layers" },
-          { title: "Formats & delivery", text: "LeRobot, RLDS, HDF5, Parquet, MP4", href: "#physical-ai", icon: "file" },
-        ],
-      },
-      {
-        heading: "Why it matters",
-        items: [{ title: "The data problem", text: "Why demonstrations alone fall short", href: "#data-problem", icon: "problem" }],
-      },
+    group: "By training objective",
+    items: [
+      { title: "Pre-training", text: "Build physical understanding." },
+      { title: "Post-training", text: "Develop specific model capabilities." },
     ],
   },
-  {
-    id: "how",
-    label: "How it works",
-    groups: [
-      {
-        heading: "Process",
-        items: [{ title: "Physical data engine", text: "One loop, from capture to delivery", href: "#engine", icon: "loop" }],
-      },
-      {
-        heading: "Quality & trust",
-        items: [
-          { title: "Verification", text: "Quality you can inspect", href: "#quality", icon: "verify" },
-          { title: "Provenance", text: "Data you can trace", href: "#quality", icon: "trace" },
-          { title: "Governance", text: "Control over your data", href: "#quality", icon: "lock" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "company",
-    label: "Company",
-    groups: [
-      {
-        heading: "Company",
-        items: [
-          { title: "Our thesis", text: "Why we started Adoflabs", href: "#who-we-are", icon: "thesis" },
-          { title: "FAQ", text: "How engagements work", href: "#faq", icon: "faq" },
-          { title: "Contact", text: "Talk to the founders", href: "#work-with-us", icon: "mail" },
-        ],
-      },
-    ],
-  },
-];
+] as const;
 
-const CTA = { label: "Talk to us", href: "#work-with-us" };
-
-function Icon({ name, className = "" }: { name: keyof typeof ICONS; className?: string }) {
+function SolutionGroups({ onGo, className = "" }: { onGo: (id: string) => void; className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={ICONS[name]} />
-    </svg>
-  );
-}
-
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg viewBox="0 0 10 10" className={`h-2.5 w-2.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.4} aria-hidden>
-      <path d="M2 3.8 5 6.6 8 3.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function MenuLink({ it, onGo }: { it: Item; onGo: (href: string) => void }) {
-  return (
-    <a
-      href={it.href}
-      onClick={(e) => {
-        e.preventDefault();
-        onGo(it.href);
-      }}
-      className="group/it -mx-2.5 flex items-start gap-3 rounded-xl px-2.5 py-2 transition-colors duration-200 hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none"
-    >
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[.03] text-dim transition-colors duration-200 group-hover/it:border-amber/50 group-hover/it:text-amber">
-        <Icon name={it.icon} className="h-4 w-4" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[14px] leading-tight font-medium text-fg">{it.title}</span>
-        <span className="mt-1 block text-[12.5px] leading-snug text-dim">{it.text}</span>
-      </span>
-    </a>
-  );
-}
-
-/** The card on the right of every dropdown: one clear next step. */
-function StartCard({ onGo }: { onGo: (href: string) => void }) {
-  return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[.08] bg-ink p-5">
-      <div className="grid-paper pointer-events-none absolute inset-0 opacity-50" />
-      <div className="relative">
-        <p className="font-mono text-[10.5px] tracking-[0.12em] text-amber uppercase">Start a dataset</p>
-        <p className="mt-3 text-[17px] leading-snug tracking-[-0.01em] text-fg">Tell us what your robot needs to learn.</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-dim">We&apos;ll scope the data with you: tasks, environments, signals and format.</p>
-      </div>
-      <a
-        href={CTA.href}
-        onClick={(e) => {
-          e.preventDefault();
-          onGo(CTA.href);
-        }}
-        className="bg-grad group relative mt-auto inline-flex w-fit items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-black"
-      >
-        {CTA.label}
-        <span className="transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
-      </a>
-    </div>
-  );
-}
-
-function MegaPanel({ menu, onGo }: { menu: Menu; onGo: (href: string) => void }) {
-  const g = menu.groups;
-  return (
-    <div className="grid grid-cols-[1fr_1fr_230px] gap-6 p-6">
-      {g.length === 3 ? (
-        <>
-          <div className="space-y-5">
-            <GroupList g={g[0]} onGo={onGo} />
-            <GroupList g={g[1]} onGo={onGo} />
-          </div>
-          <GroupList g={g[2]} onGo={onGo} />
-        </>
-      ) : g.length === 2 ? (
-        g.map((x) => <GroupList key={x.heading} g={x} onGo={onGo} />)
-      ) : (
-        <GroupList g={g[0]} onGo={onGo} cols className="col-span-2" />
-      )}
-      <StartCard onGo={onGo} />
-    </div>
-  );
-}
-
-function GroupList({ g, onGo, cols = false, className = "" }: { g: Group; onGo: (href: string) => void; cols?: boolean; className?: string }) {
-  return (
-    <div className={className}>
-      <p className="font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase">{g.heading}</p>
-      <ul className={`mt-2.5 ${cols ? "grid grid-cols-2 gap-x-6 gap-y-0.5" : "space-y-0.5"}`}>
-        {g.items.map((it) => (
-          <li key={it.title}>
-            <MenuLink it={it} onGo={onGo} />
-          </li>
-        ))}
-      </ul>
+    <div className={`grid grid-cols-2 gap-x-6 gap-y-6 ${className}`}>
+      {SOLUTIONS.map((g) => (
+        <div key={g.group}>
+          <p className="font-mono text-[10.5px] tracking-[0.1em] text-faint uppercase">{g.group}</p>
+          <ul className="mt-3 space-y-3">
+            {g.items.map((it) => (
+              <li key={it.title}>
+                <a
+                  href="#solutions"
+                  onClick={(e) => { e.preventDefault(); onGo("solutions"); }}
+                  className="group/sol -mx-2 block rounded-lg px-2 py-1.5 transition-colors duration-300 ease-out hover:bg-white/[.05] focus-visible:bg-white/[.05] focus-visible:outline-none"
+                >
+                  <span className="flex items-center gap-1.5 text-[15px] font-medium text-fg">
+                    {it.title}
+                    <span className="text-amber opacity-0 transition-opacity duration-300 ease-out group-hover/sol:opacity-100" aria-hidden>→</span>
+                  </span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-dim">{it.text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
 
 /**
  * Navbar modelled on a "docked tab": while the hero is on screen it hangs from the
- * top edge like a notch cut into the hero card; once the hero scrolls away it detaches
- * into a floating pill. On desktop the sections are always visible, each with a
- * dropdown; on smaller screens they open as a full menu.
+ * top edge like a notch cut into the hero card (with curved fillets); once the hero
+ * scrolls away it detaches into a floating pill. The menu opens as a large card.
  */
 export function Navbar() {
+  const [open, setOpen] = useState(false);
   const [detached, setDetached] = useState(false);
-  const [menu, setMenu] = useState<string | null>(null);
-  const [mobile, setMobile] = useState(false);
-  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
-  const closeTimer = useRef<number | undefined>(undefined);
-  const openedAt = useRef(0);
-  const wrap = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState(0);
   const menuBtn = useRef<HTMLButtonElement>(null);
+
+  // The menu opens on hover (or click/keyboard) and stays open until explicitly closed
+  // via the close button, backdrop, or Escape.
+  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const openMenu = () => setOpen(true);
 
   // Docked while the hero is pinned, floating afterwards.
   useEffect(() => {
@@ -244,25 +90,12 @@ export function Navbar() {
     };
   }, []);
 
-  // Desktop dropdown: close on Escape or a click outside.
+  // Menu: lock scroll, close on Escape, return focus to the button.
   useEffect(() => {
-    if (!menu) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
-    const onDown = (e: MouseEvent) => !wrap.current?.contains(e.target as Node) && setMenu(null);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("mousedown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("mousedown", onDown);
-    };
-  }, [menu]);
-
-  // Mobile menu: lock scroll, close on Escape, return focus to the button.
-  useEffect(() => {
-    if (!mobile) return;
+    if (!open) return;
     const prev = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobile(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     const btn = menuBtn.current;
     return () => {
@@ -270,173 +103,104 @@ export function Navbar() {
       window.removeEventListener("keydown", onKey);
       btn?.focus();
     };
-  }, [mobile]);
+  }, [open]);
 
-  const go = (href: string) => {
-    setMenu(null);
-    setMobile(false);
-    requestAnimationFrame(() => document.getElementById(href.slice(1))?.scrollIntoView({ behavior: "smooth" }));
+  const go = (id: string) => {
+    setOpen(false);
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }));
   };
-
-  const hoverOpen = (id: string) => {
-    window.clearTimeout(closeTimer.current);
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    setMenu((v) => {
-      if (v !== id) openedAt.current = Date.now();
-      return id;
-    });
-  };
-  const hoverClose = () => {
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setMenu(null), 160);
-  };
-
-  const active = MENUS.find((m) => m.id === menu);
 
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center">
         <motion.div
-          ref={wrap}
           className="pointer-events-auto relative"
           animate={{ y: detached ? 12 : 0 }}
           transition={{ duration: 0.5, ease: EASE }}
-          onMouseLeave={hoverClose}
-          onMouseEnter={() => window.clearTimeout(closeTimer.current)}
         >
           {/* curved fillets that join the docked tab to the frame (hidden once detached) */}
-          {(["-left-4", "-right-4"] as const).map((side) => (
-            <span
-              key={side}
-              aria-hidden
-              className={`absolute top-3 ${side} h-4 w-4 transition-opacity duration-300`}
-              style={{
-                opacity: detached ? 0 : 1,
-                background: `radial-gradient(circle at ${side === "-left-4" ? "0" : "100%"} 100%, transparent 15.5px, var(--color-ink) 16px)`,
-              }}
-            />
-          ))}
+          <span
+            aria-hidden
+            className="absolute top-3 -left-4 h-4 w-4 transition-opacity duration-300"
+            style={{
+              opacity: detached ? 0 : 1,
+              background: "radial-gradient(circle at 0 100%, transparent 15.5px, var(--color-ink) 16px)",
+            }}
+          />
+          <span
+            aria-hidden
+            className="absolute top-3 -right-4 h-4 w-4 transition-opacity duration-300"
+            style={{
+              opacity: detached ? 0 : 1,
+              background: "radial-gradient(circle at 100% 100%, transparent 15.5px, var(--color-ink) 16px)",
+            }}
+          />
           <nav
             aria-label="Main"
             className={[
-              "flex items-center gap-1 pr-2 pl-6 transition-[border-radius,background-color,box-shadow,border-color] duration-500",
+              "flex h-[58px] items-center gap-1 pl-6 pr-2 transition-[border-radius,background-color,box-shadow,border-color] duration-500",
               detached
-                ? "h-[58px] rounded-full border border-white/10 bg-[#0e0f12]/80 shadow-[0_10px_40px_-10px_rgba(0,0,0,.8)] backdrop-blur-xl"
-                : "h-[70px] rounded-b-[18px] border border-transparent bg-ink pt-3",
+                ? "rounded-full border border-white/10 bg-[#0e0f12]/75 shadow-[0_10px_40px_-10px_rgba(0,0,0,.8)] backdrop-blur-xl"
+                : "rounded-b-[18px] border border-transparent bg-ink pt-3 h-[70px]",
             ].join(" ")}
           >
-            <a href="#overview" onClick={(e) => { e.preventDefault(); go("#overview"); }} aria-label="Adoflabs home" className="mr-6 shrink-0">
-              <Logo className="h-[34px] w-auto" />
+            <a href="#overview" onClick={(e) => { e.preventDefault(); go("overview"); }} aria-label="Adoflabs home">
+              <Logo />
             </a>
-
-            {/* desktop: the sections are always visible */}
-            <ul className="hidden items-center lg:flex">
-              {MENUS.map((m) => (
-                <li key={m.id} className="relative">
-                  <button
-                    type="button"
-                    aria-expanded={menu === m.id}
-                    aria-controls="nav-panel"
-                    onMouseEnter={() => hoverOpen(m.id)}
-                    onClick={() => setMenu((v) => (v === m.id && Date.now() - openedAt.current > 600 ? null : m.id))}
-                    className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-amber ${
-                      menu === m.id ? "text-fg" : "text-dim hover:text-fg"
-                    }`}
-                  >
-                    {menu === m.id && (
-                      <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-white/[.07]" transition={{ duration: 0.35, ease: EASE }} />
-                    )}
-                    <span className="relative">{m.label}</span>
-                    <span className="relative"><Chevron open={menu === m.id} /></span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-
-            <a
-              href={CTA.href}
-              onClick={(e) => { e.preventDefault(); go(CTA.href); }}
-              className="bg-grad group ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[13.5px] font-medium text-black transition-transform hover:-translate-y-px max-sm:hidden lg:ml-5"
-            >
-              {CTA.label}
-              <span className="transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
-            </a>
-
-            {/* phones and tablets: one button opens the full menu */}
             <button
               ref={menuBtn}
               type="button"
-              onClick={() => setMobile(true)}
-              aria-expanded={mobile}
+              onClick={openMenu}
+              onMouseEnter={() => canHover() && openMenu()}
+              aria-expanded={open}
               aria-controls="site-menu"
-              className="group ml-3 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber max-sm:ml-auto lg:hidden"
+              className="group ml-20 sm:ml-28 grid h-10 w-10 place-items-center rounded-full transition-colors duration-300 ease-out hover:bg-white/[.06] focus-visible:outline-2 focus-visible:outline-amber"
             >
               <span className="sr-only">Open menu</span>
               <span className="flex w-[18px] flex-col gap-[5px]" aria-hidden>
-                <span className="h-px w-full bg-fg" />
-                <span className="h-px w-full bg-fg" />
+                <span className="h-px w-full bg-fg transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
+                <span className="h-px w-full bg-fg transition-transform duration-300 ease-out group-hover:-translate-x-0.5" />
               </span>
             </button>
           </nav>
-
-          {/* desktop dropdown */}
-          <AnimatePresence>
-            {active && (
-              <motion.div
-                id="nav-panel"
-                key="panel"
-                className="absolute top-full left-1/2 hidden w-[min(860px,calc(100vw-48px))] pt-2.5 lg:block"
-                style={{ x: "-50%" }}
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3, ease: EASE }}
-              >
-                <div className="overflow-hidden rounded-[22px] border border-white/10 bg-[#0f1013]/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] backdrop-blur-xl">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={active.id}
-                      initial={{ opacity: 0, x: 8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -8 }}
-                      transition={{ duration: 0.22, ease: EASE }}
-                    >
-                      <MegaPanel menu={active} onGo={go} />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </motion.div>
       </header>
 
-      {/* phones and tablets: full menu */}
       <AnimatePresence>
-        {mobile && (
+        {open && (
           <motion.div
             key="menu"
-            className="fixed inset-0 z-[60] flex justify-center p-3 lg:hidden"
+            className="fixed inset-0 z-[60] flex justify-center p-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: EASE }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
-            <button type="button" aria-label="Close menu" className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm" onClick={() => setMobile(false)} />
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+              onClick={() => setOpen(false)}
+            />
             <motion.div
               id="site-menu"
               role="dialog"
               aria-modal="true"
               aria-label="Site menu"
-              className="relative flex h-fit max-h-[calc(100svh-24px)] w-full max-w-[640px] flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#0f1013] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]"
-              initial={{ y: -16, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -10, opacity: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
+              className="relative h-fit max-h-[calc(100svh-24px)] w-full max-w-[920px] overflow-auto rounded-[22px] border border-white/10 bg-[#0f1013] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]"
+              initial={{ y: -20, scale: 0.96, opacity: 0 }}
+              animate={{ y: 0, scale: 1, opacity: 1 }}
+              exit={{ y: -12, scale: 0.97, opacity: 0 }}
+              transition={{ duration: 0.65, ease: EASE }}
             >
-              <div className="flex items-center justify-between px-5 pt-5">
-                <Logo className="h-[32px] w-auto" />
-                <button type="button" onClick={() => setMobile(false)} className="grid h-10 w-10 place-items-center rounded-full text-fg hover:bg-white/[.06]" autoFocus>
+              <div className="flex items-center justify-between px-7 pt-6">
+                <Logo />
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="grid h-10 w-10 place-items-center rounded-full text-fg transition-colors hover:bg-white/[.06]"
+                  autoFocus
+                >
                   <span className="sr-only">Close menu</span>
                   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
                     <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -444,50 +208,100 @@ export function Navbar() {
                 </button>
               </div>
 
-              <ul className="mt-3 min-h-0 flex-1 overflow-y-auto px-5">
-                {MENUS.map((m) => {
-                  const on = mobileGroup === m.id;
-                  return (
-                    <li key={m.id} className="border-b border-white/[.07]">
-                      <button
-                        type="button"
-                        aria-expanded={on}
-                        onClick={() => setMobileGroup(on ? null : m.id)}
-                        className="flex w-full items-center justify-between py-4 text-left text-[22px] tracking-[-0.02em] text-fg"
+              <div className="grid gap-8 px-7 pt-6 pb-7 md:grid-cols-[1fr_400px]">
+                <ol>
+                  {MENU.map((m, i) => (
+                    <motion.li
+                      key={m.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 + i * 0.06, duration: 0.5, ease: EASE }}
+                    >
+                      <a
+                        href={`#${m.id}`}
+                        onClick={(e) => { e.preventDefault(); go(m.id); }}
+                        onMouseEnter={() => setHover(i)}
+                        onFocus={() => setHover(i)}
+                        className="group flex items-center gap-4 border-b border-white/[.06] py-4 outline-none"
                       >
-                        {m.label}
-                        <span className={on ? "text-amber" : "text-faint"}><Chevron open={on} /></span>
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {on && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: EASE }}
-                            className="overflow-hidden"
-                          >
-                            <div className="grid gap-x-6 gap-y-4 pb-5 sm:grid-cols-2">
-                              {m.groups.map((g) => (
-                                <GroupList key={g.heading} g={g} onGo={go} />
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </li>
-                  );
-                })}
-              </ul>
+                        <span className="w-6 font-mono text-[11px] text-faint">0{i + 1}</span>
+                        <span
+                          className={`text-[30px] leading-none tracking-[-0.025em] transition-colors duration-300 ease-out ${
+                            hover === i ? "text-fg" : "text-dim"
+                          } group-focus-visible:text-fg`}
+                        >
+                          {m.label}
+                        </span>
+                        <span
+                          className={`ml-auto text-[18px] text-amber transition-all duration-300 ease-out ${
+                            hover === i ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"
+                          }`}
+                          aria-hidden
+                        >
+                          →
+                        </span>
+                      </a>
+                    </motion.li>
+                  ))}
+                </ol>
 
-              <div className="flex items-center justify-between gap-4 border-t border-white/[.07] px-5 py-4">
-                <p className="text-[13px] leading-snug text-dim">Tell us what your robot needs to learn.</p>
+                {/* phones: the solutions are always listed under the menu */}
+                <SolutionGroups onGo={go} className="md:hidden" />
+
+                {/* preview: Solutions opens its sub-menu; the others show a short description */}
+                <div className="relative hidden min-h-[272px] overflow-hidden rounded-2xl border border-white/[.07] bg-panel md:block">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {hover === 0 ? (
+                      <motion.div
+                        key="solutions"
+                        className="relative p-6"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.4, ease: EASE }}
+                      >
+                        <SolutionGroups onGo={go} />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="other"
+                        className="absolute inset-0"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.35, ease: EASE }}
+                      >
+                  <div className="grid-paper absolute inset-0 opacity-70" />
+                  <MenuGlyph index={hover} />
+                  <div className="absolute inset-x-0 bottom-0 p-5">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={hover}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.4, ease: EASE }}
+                      >
+                        <p className="font-mono text-[10.5px] tracking-[0.08em] text-faint uppercase">
+                          0{hover + 1} · {MENU[hover].label}
+                        </p>
+                        <p className="mt-1.5 text-[17px] leading-snug tracking-[-0.01em] text-fg">{MENU[hover].text}</p>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end border-t border-white/[.07] px-7 py-5">
                 <a
-                  href={CTA.href}
-                  onClick={(e) => { e.preventDefault(); go(CTA.href); }}
-                  className="bg-grad shrink-0 rounded-full px-5 py-2.5 text-[13.5px] font-medium text-black"
+                  href="#work-with-us"
+                  onClick={(e) => { e.preventDefault(); go("work-with-us"); }}
+                  className="bg-grad rounded-full px-5 py-2.5 text-[13px] font-medium text-black transition-transform hover:-translate-y-px"
                 >
-                  {CTA.label} →
+                  Join us
                 </a>
               </div>
             </motion.div>
@@ -495,5 +309,37 @@ export function Navbar() {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+/** Small isometric stack in the menu preview; the hovered section's layer lights up. */
+function MenuGlyph({ index }: { index: number }) {
+  const C = 0.866;
+  const plate = (y: number) => {
+    const w = 64;
+    return `M0 ${y} L${w * C} ${y + w / 2} L0 ${y + w} L${-w * C} ${y + w / 2}Z`;
+  };
+  const layers = 5;
+  const lit = Math.min(layers - 1, Math.floor((index / (MENU.length - 1)) * (layers - 1) + 0.0001));
+  return (
+    <svg viewBox="-90 -40 180 180" className="absolute top-6 left-1/2 h-[170px] -translate-x-1/2" aria-hidden>
+      {Array.from({ length: layers }).map((_, i) => {
+        const y = 80 - i * 22;
+        const on = layers - 1 - i === layers - 1 - lit;
+        return (
+          <motion.path
+            key={i}
+            d={plate(y)}
+            initial={false}
+            animate={{
+              fill: on ? "rgba(249,161,27,.16)" : "rgba(255,255,255,.025)",
+              stroke: on ? "rgba(249,161,27,.85)" : "rgba(255,255,255,.18)",
+            }}
+            transition={{ duration: 0.45, ease: EASE }}
+            strokeWidth={0.8}
+          />
+        );
+      })}
+    </svg>
   );
 }
