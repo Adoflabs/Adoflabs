@@ -2,9 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { SOURCE } from "./aloha";
 import { GovernanceVisual } from "./Governance";
-import { PackageExplorer } from "./PackageExplorer";
 import { ProvenanceVisual } from "./Provenance";
 import { ReviewStrip, VERIFY_ACTIONS, VerificationControls, VerificationVisual, useAutoCycle } from "./Verification";
 
@@ -116,28 +114,6 @@ export function TrustSection() {
             </AnimatePresence>
           </div>
         </motion.div>
-
-        {/* ---------- what comes with the dataset ---------- */}
-        <div className="mt-20 lg:mt-28">
-          <motion.h3 {...reveal(0)} className="text-[clamp(24px,2.3vw,34px)] leading-[1.1] tracking-[-0.025em] text-fg">
-            Everything behind your dataset.
-          </motion.h3>
-          <motion.div {...reveal(0.08)} className="mt-8">
-            <PackageExplorer />
-          </motion.div>
-        </div>
-
-        <p className="mt-6 font-mono text-[10.5px] leading-relaxed tracking-[0.04em] text-faint">
-          Footage and joint data:{" "}
-          <a href={SOURCE.href} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-dim">
-            {SOURCE.name}
-          </a>{" "}
-          ({SOURCE.repo}, {SOURCE.licence} licence),{" "}
-          <a href={SOURCE.paper} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-dim">
-            Zhao et al. 2023
-          </a>
-          . Review statuses, reports and agreements shown are examples.
-        </p>
       </div>
     </section>
   );

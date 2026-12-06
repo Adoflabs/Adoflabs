@@ -60,14 +60,6 @@ export function PipelineSection() {
           <div className="grid-sheet pointer-events-none absolute inset-0 opacity-80" />
           <Desktop />
           <Mobile />
-          <div className="relative flex items-center justify-between gap-4 border-t border-white/[.06] px-5 py-3 font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase sm:px-8">
-            <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-[2px] bg-grad" /> Adoflabs pipeline
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-[2px] border border-dashed border-white/30" /> Customer training
-            </span>
-          </div>
         </motion.div>
       </div>
     </section>
