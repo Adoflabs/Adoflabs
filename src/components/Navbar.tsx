@@ -299,9 +299,9 @@ export function Navbar() {
                 <a
                   href="#work-with-us"
                   onClick={(e) => { e.preventDefault(); go("work-with-us"); }}
-                  className="bg-grad rounded-full px-5 py-2.5 text-[13px] font-medium text-black transition-transform hover:-translate-y-px"
+                  className="rounded-lg bg-ember px-5 py-2.5 text-[12px] font-semibold tracking-[0.06em] text-white uppercase transition-all duration-300 ease-out hover:-translate-y-px hover:bg-[#d94814]"
                 >
-                  Join us
+                  TALK TO US
                 </a>
               </div>
             </motion.div>
