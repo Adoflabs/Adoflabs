@@ -1,23 +1,19 @@
 "use client";
 
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { HUMANOID } from "./humanoid";
-import { MANIPULATOR } from "./manipulator";
 import { LAYER_COPY } from "./parts";
 import { RobotDrawing, openAmount } from "./RobotDrawing";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const ROBOTS = [HUMANOID, MANIPULATOR];
 const NUMBERS = ["01", "02", "03", "04", "05", "06"] as const;
-const SWAP_MS = 4500;
 
 /** How many parts are open (they open 06 → 01). */
 function countOpen(p: number): number {
@@ -47,26 +43,12 @@ export function RobotHero() {
   const progress = reduce ? full : scrollYProgress;
 
   const [opened, setOpened] = useState(reduce ? 6 : 0);
-  const [robotIdx, setRobotIdx] = useState(0);
-  const [interacted, setInteracted] = useState(false);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     if (!reduce) setOpened(countOpen(p));
-    if (p > 0.01) setInteracted(true);
   });
 
-  // Before the visitor scrolls or picks one, the two robots take turns.
-  useEffect(() => {
-    if (interacted || reduce) return;
-    const id = window.setInterval(() => setRobotIdx((i) => (i + 1) % ROBOTS.length), SWAP_MS);
-    return () => window.clearInterval(id);
-  }, [interacted, reduce]);
-
-  const pick = (i: number) => {
-    setRobotIdx(i);
-    setInteracted(true);
-  };
-  const robot = ROBOTS[robotIdx];
+  const robot = HUMANOID;
 
   return (
     <section id="overview" className="relative" aria-label="Overview">
@@ -97,25 +79,13 @@ export function RobotHero() {
                       <p className="hidden font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase sm:block">
                         {robot.drawingNo} · Physical data layer
                       </p>
-                      <RobotSwitch index={robotIdx} onPick={pick} auto={!interacted && !reduce} />
                     </div>
 
                     <div className="relative min-h-0 flex-1">
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.div
-                          key={robot.id}
-                          className="absolute inset-0"
-                          initial={{ opacity: 0, x: 48 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -48 }}
-                          transition={{ duration: 0.65, ease: EASE }}
-                        >
-                          <RobotDrawing robot={robot} progress={progress} phone={phone} className="h-full w-full" />
-                        </motion.div>
-                      </AnimatePresence>
+                      <RobotDrawing robot={robot} progress={progress} phone={phone} className="h-full w-full" />
                     </div>
 
-                    <TitleBlock robot={robot.name} drawingNo={robot.drawingNo} sheet={robotIdx + 1} className="absolute right-0 bottom-0 hidden lg:block [@media(max-height:820px)]:!hidden" />
+                    <TitleBlock robot={robot.name} drawingNo={robot.drawingNo} className="absolute right-0 bottom-0 hidden lg:block [@media(max-height:820px)]:!hidden" />
                   </div>
                 </div>
               </div>
@@ -175,45 +145,6 @@ function Copy() {
   );
 }
 
-function RobotSwitch({ index, onPick, auto }: { index: number; onPick: (i: number) => void; auto: boolean }) {
-  return (
-    <div role="tablist" aria-label="Choose robot" className="relative inline-flex rounded-full border border-white/10 bg-ink/70 p-1 backdrop-blur">
-      {ROBOTS.map((r, i) => (
-        <button
-          key={r.id}
-          role="tab"
-          type="button"
-          aria-selected={i === index}
-          onClick={() => onPick(i)}
-          className={`relative rounded-full px-4 py-2 text-[12.5px] transition-colors focus-visible:outline-2 focus-visible:outline-amber ${
-            i === index ? "text-fg" : "text-dim hover:text-fg"
-          }`}
-        >
-          {i === index && (
-            <motion.span
-              layoutId="robot-pill"
-              className="absolute inset-0 overflow-hidden rounded-full border border-white/10 bg-white/[.08]"
-              transition={{ duration: 0.45, ease: EASE }}
-            >
-              {/* while auto-swapping, a thin bar shows time to the next robot */}
-              {auto && (
-                <motion.span
-                  key={`t${index}`}
-                  className="bg-grad absolute bottom-0 left-0 h-[2px] w-full origin-left"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: SWAP_MS / 1000, ease: "linear" }}
-                />
-              )}
-            </motion.span>
-          )}
-          <span className="relative">{r.name}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function PartsList({ opened, className = "" }: { opened: number; className?: string }) {
   const latest = opened > 0 ? NUMBERS[6 - opened] : null;
   return (
@@ -249,13 +180,13 @@ function PartsList({ opened, className = "" }: { opened: number; className?: str
   );
 }
 
-function TitleBlock({ robot, drawingNo, sheet, className = "" }: { robot: string; drawingNo: string; sheet: number; className?: string }) {
+function TitleBlock({ robot, drawingNo, className = "" }: { robot: string; drawingNo: string; className?: string }) {
   const rows: [string, string][] = [
     ["Drawing", drawingNo],
     ["Unit", robot],
     ["Title", "Physical data layer"],
     ["Scale", "1:4 · ISO 30°"],
-    ["Sheet", `${sheet} of 2`],
+    ["Sheet", "1 of 1"],
   ];
   return (
     <dl className={`w-[260px] border border-white/10 bg-ink/70 font-mono text-[10.5px] backdrop-blur ${className}`}>
