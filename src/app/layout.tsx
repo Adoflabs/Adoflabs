@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   title: "Adoflabs | Physical data engine for robotics",
   description:
     "Adoflabs captures new physical-world robot data and turns existing data into verified, model-ready datasets for pre-training and post-training.",
-  icons: { icon: "/logo.svg" },
 };
 
 export const viewport: Viewport = {
